@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local source PDFs are reproducible via scripts/download_pdfs.py.
+data/raw_pdfs/*.pdf
