@@ -38,6 +38,36 @@ def split_fixed_size(text: str, chunk_size: int, overlap: int) -> list[str]:
     return chunks
 
 
+def build_chunk_records(
+    raw_pdf_dir: Path = RAW_PDF_DIR,
+    chunk_size: int = CHUNK_SIZE,
+    overlap: int = CHUNK_OVERLAP,
+) -> list[dict[str, object]]:
+    pdf_paths = sorted(raw_pdf_dir.glob("*.pdf"))
+    if not pdf_paths:
+        raise FileNotFoundError(f"No PDFs found in {raw_pdf_dir}")
+
+    records = []
+    for pdf_path in pdf_paths:
+        text = load_pdf_text(pdf_path)
+        chunks = split_fixed_size(text, chunk_size, overlap)
+
+        for chunk_index, chunk in enumerate(chunks, start=1):
+            records.append(
+                {
+                    "document": pdf_path.name,
+                    "chunk_index": chunk_index,
+                    "chunk_size": chunk_size,
+                    "chunk_overlap": overlap,
+                    "text": chunk,
+                    "text_length": len(chunk),
+                    "document_text_length": len(text),
+                }
+            )
+
+    return records
+
+
 def print_sample_chunks(samples: list[tuple[str, int, str]]) -> None:
     print(f"\nSample chunks ({len(samples)}):")
 
@@ -47,36 +77,41 @@ def print_sample_chunks(samples: list[tuple[str, int, str]]) -> None:
 
 
 def main() -> None:
-    pdf_paths = sorted(RAW_PDF_DIR.glob("*.pdf"))
-    if not pdf_paths:
-        raise SystemExit(f"No PDFs found in {RAW_PDF_DIR}")
+    try:
+        chunk_records = build_chunk_records()
+    except FileNotFoundError as error:
+        raise SystemExit(str(error)) from error
 
+    documents = sorted({record["document"] for record in chunk_records})
     all_samples = []
-    total_chunks = 0
 
     print(f"Loading PDFs from: {RAW_PDF_DIR}")
     print(f"Chunk size: {CHUNK_SIZE} chars")
     print(f"Overlap: {CHUNK_OVERLAP} chars\n")
 
-    for pdf_path in pdf_paths:
-        text = load_pdf_text(pdf_path)
-        chunks = split_fixed_size(text, CHUNK_SIZE, CHUNK_OVERLAP)
+    for document in documents:
+        document_records = [
+            record for record in chunk_records if record["document"] == document
+        ]
+        chunks = [str(record["text"]) for record in document_records]
         average_length = (
             sum(len(chunk) for chunk in chunks) / len(chunks) if chunks else 0
         )
+        extracted_characters = document_records[0]["document_text_length"]
 
-        print(f"{pdf_path.name}")
-        print(f"  extracted characters: {len(text)}")
+        print(document)
+        print(f"  extracted characters: {extracted_characters}")
         print(f"  chunks: {len(chunks)}")
         print(f"  average chunk length: {average_length:.1f}")
 
-        total_chunks += len(chunks)
         remaining_samples = SAMPLE_CHUNKS - len(all_samples)
-        for chunk_index, chunk in enumerate(chunks[:remaining_samples], start=1):
-            all_samples.append((pdf_path.name, chunk_index, chunk))
+        for record in document_records[:remaining_samples]:
+            all_samples.append(
+                (str(record["document"]), int(record["chunk_index"]), str(record["text"]))
+            )
 
-    print(f"\nTotal documents: {len(pdf_paths)}")
-    print(f"Total chunks: {total_chunks}")
+    print(f"\nTotal documents: {len(documents)}")
+    print(f"Total chunks: {len(chunk_records)}")
     print_sample_chunks(all_samples)
 
 

@@ -219,3 +219,8 @@ __marimo__/
 
 # Local source PDFs are reproducible via scripts/download_pdfs.py.
 data/raw_pdfs/*.pdf
+
+# Generated local artifacts.
+data/embeddings/
+data/model_cache/
+data/chroma_db/
