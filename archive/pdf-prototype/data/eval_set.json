@@ -1,0 +1,379 @@
+[
+  {
+    "id": "eval_001",
+    "question": "What three dimensions does ARES use to evaluate RAG systems?",
+    "expected_answer": "ARES evaluates RAG systems along three dimensions: context relevance, answer faithfulness, and answer relevance.",
+    "relevant_documents": [
+      "2024.naacl-long.20.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2024.naacl-long.20.pdf::chunk-0002"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_002",
+    "question": "What two leaderboard-related efforts does Vectara describe for benchmarking hallucination or faithfulness in RAG?",
+    "expected_answer": "Vectara describes its original hallucination leaderboard, which tracked LLM hallucination rates since 2023 using HHEM, and an enhanced hallucination leaderboard centered on FaithJudge for benchmarking RAG faithfulness in summarization, question-answering, and data-to-text generation.",
+    "relevant_documents": [
+      "2025.emnlp-industry.54.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.emnlp-industry.54.pdf::chunk-0003",
+      "2025.emnlp-industry.54.pdf::chunk-0004"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_003",
+    "question": "How does the Answering with Faithfulness task tie faithfulness checking into the process of generating an answer?",
+    "expected_answer": "Answering with Faithfulness makes faithfulness prediction part of answer generation, bringing faithfulness checking to the forefront instead of treating it only implicitly.",
+    "relevant_documents": [
+      "2025.ijcnlp-long.56.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.ijcnlp-long.56.pdf::chunk-0003"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_004",
+    "question": "What three aspects of a RAG pipeline does Ragas aim to evaluate?",
+    "expected_answer": "Ragas evaluates whether retrieval returns relevant and focused context, whether the LLM uses that context faithfully, and the quality of the generated answer.",
+    "relevant_documents": [
+      "2309.15217v2.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2309.15217v2.pdf::chunk-0002",
+      "2309.15217v2.pdf::chunk-0003"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_005",
+    "question": "According to the faithfulness metrics review, what kind of evaluator is commonly most correlated with human judgment?",
+    "expected_answer": "The review says that using LLMs as faithfulness evaluators is commonly the metric most highly correlated with human judgment.",
+    "relevant_documents": [
+      "2501.00269v1.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2501.00269v1.pdf::chunk-0001"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_006",
+    "question": "What three inputs does ARES require to improve evaluation data efficiency?",
+    "expected_answer": "ARES requires an in-domain passage set, a human preference validation set of about 150 or more annotated datapoints, and a few-shot set of in-domain query and answer examples used for synthetic data generation.",
+    "relevant_documents": [
+      "2024.naacl-long.20.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2024.naacl-long.20.pdf::chunk-0011"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_007",
+    "question": "What improvements did HHEM-2.0 add over HHEM-1.0-open?",
+    "expected_answer": "HHEM-2.0 improved effectiveness, added the ability to handle longer contexts, and added multilingual capabilities.",
+    "relevant_documents": [
+      "2025.emnlp-industry.54.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.emnlp-industry.54.pdf::chunk-0020"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_008",
+    "question": "In AwF evaluation, what tradeoff do the tailored precision and recall metrics try to capture?",
+    "expected_answer": "The metrics capture the tradeoff between giving a wrong answer and refusing to answer when a proper answer could be inferred from the passages.",
+    "relevant_documents": [
+      "2025.ijcnlp-long.56.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.ijcnlp-long.56.pdf::chunk-0025"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_009",
+    "question": "What is Ragas designed to evaluate without requiring reference answers?",
+    "expected_answer": "Ragas is designed for reference-free evaluation of Retrieval Augmented Generation pipelines.",
+    "relevant_documents": [
+      "2309.15217v2.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2309.15217v2.pdf::chunk-0001"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_010",
+    "question": "According to the review, which two techniques are associated with more faithful LLM outputs?",
+    "expected_answer": "The review says retrieval augmented generation and prompting framework approaches have been linked with superior faithfulness.",
+    "relevant_documents": [
+      "2501.00269v1.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2501.00269v1.pdf::chunk-0002"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_011",
+    "question": "After ARES receives in-domain passages, what sequence of steps does it use to evaluate RAG systems?",
+    "expected_answer": "ARES first uses a language model to build synthetic question-answer pairs from the corpus passages, then defines separate lightweight judge models for context relevance, answer faithfulness, and answer relevance, and finally scores the RAG systems with prediction-powered inference to improve evaluation accuracy and provide confidence intervals.",
+    "relevant_documents": [
+      "2024.naacl-long.20.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2024.naacl-long.20.pdf::chunk-0012",
+      "2024.naacl-long.20.pdf::chunk-0013"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "eval_012",
+    "question": "How does FaithJudge evaluate a new candidate response without additional model training?",
+    "expected_answer": "FaithJudge has the judge LLM study a handful of human-annotated peer responses to the same source, then judge a fresh candidate. Because it learns from examples in the prompt, it needs no extra training and can adapt to new domains and tasks when annotations are provided.",
+    "relevant_documents": [
+      "2025.emnlp-industry.54.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.emnlp-industry.54.pdf::chunk-0010",
+      "2025.emnlp-industry.54.pdf::chunk-0011"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "eval_013",
+    "question": "Besides generating an answer, what additional signal does an AwF model attach to it?",
+    "expected_answer": "It produces a faithfulness prediction that indicates whether the answer is grounded in the retrieved passages.",
+    "relevant_documents": [
+      "2025.ijcnlp-long.56.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.ijcnlp-long.56.pdf::chunk-0009"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_014",
+    "question": "Why is a hidden-state classifier unsuitable for some API-based LLM systems, and what strategy does SelfCheckGPT use instead?",
+    "expected_answer": "A hidden-state classifier is unsuitable for systems that access LLMs through an API because it requires access to the model's hidden states. SelfCheckGPT instead samples multiple answers, using the idea that factual answers should be more semantically stable across samples than hallucinated answers.",
+    "relevant_documents": [
+      "2309.15217v2.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2309.15217v2.pdf::chunk-0014",
+      "2309.15217v2.pdf::chunk-0015"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "eval_015",
+    "question": "How does the faithfulness review define hallucinations in LLM outputs?",
+    "expected_answer": "The review describes hallucinations as incorrect statements introduced by an LLM, either by misattributing a fact or by inventing one completely.",
+    "relevant_documents": [
+      "2501.00269v1.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2501.00269v1.pdf::chunk-0010",
+      "2501.00269v1.pdf::chunk-0011"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_016",
+    "question": "What information does PPI combine to build confidence intervals for ARES performance estimates?",
+    "expected_answer": "PPI combines labeled datapoints from the validation set with ARES judge predictions on a larger non-annotated dataset to construct confidence intervals for RAG system performance.",
+    "relevant_documents": [
+      "2024.naacl-long.20.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2024.naacl-long.20.pdf::chunk-0036"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_017",
+    "question": "What labels did FaithBench annotators use for hallucinations, and what did each label mean?",
+    "expected_answer": "Annotators used Unwanted for contradictory or unsupported information, Benign for information supported by world knowledge but absent from the article, and Questionable when the classification was unclear.",
+    "relevant_documents": [
+      "2025.emnlp-industry.54.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.emnlp-industry.54.pdf::chunk-0025"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_018",
+    "question": "In the formal AwF setup, what does the binary faithfulness indicator try to predict?",
+    "expected_answer": "The binary faithfulness indicator predicts whether the generated answer is truly faithful to the passages: it is 1 when the passages support the statement that the answer to the question is the generated answer, and 0 otherwise.",
+    "relevant_documents": [
+      "2025.ijcnlp-long.56.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.ijcnlp-long.56.pdf::chunk-0023"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_019",
+    "question": "Why does Ragas prefer retrieved context that is focused rather than overly long?",
+    "expected_answer": "Ragas treats focused retrieved context as important because long contexts are costly to feed into LLMs, and LLMs can be less effective at using long context, especially information placed in the middle.",
+    "relevant_documents": [
+      "2309.15217v2.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2309.15217v2.pdf::chunk-0023"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_020",
+    "question": "Why does the faithfulness review say one universal definition of faithfulness is difficult across summarization and open question answering?",
+    "expected_answer": "The review says faithfulness is hard to define universally because different domains need different criteria: summarization can be judged by alignment with the source material without ground truth, while open question answering requires ground truth to measure faithfulness.",
+    "relevant_documents": [
+      "2501.00269v1.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2501.00269v1.pdf::chunk-0015",
+      "2501.00269v1.pdf::chunk-0016"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "eval_021",
+    "question": "How does ARES create weak versus strong negative examples for context relevance?",
+    "expected_answer": "For weak context-relevance negatives, ARES randomly samples in-domain passages unrelated to the synthetic query. For strong context-relevance negatives, it samples in-domain passages from the same document as the gold passage, or uses BM25 to retrieve similar passages when multiple passages from the same document are unavailable.",
+    "relevant_documents": [
+      "2024.naacl-long.20.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2024.naacl-long.20.pdf::chunk-0026",
+      "2024.naacl-long.20.pdf::chunk-0027"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_022",
+    "question": "What three task types are included in RAGTruth, and what does its data-to-text task produce?",
+    "expected_answer": "RAGTruth adds summarization, question-answering, and data-to-text generation. The data-to-text task generates an overview of a business from JSON data sourced from the Yelp Open Dataset.",
+    "relevant_documents": [
+      "2025.emnlp-industry.54.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.emnlp-industry.54.pdf::chunk-0057",
+      "2025.emnlp-industry.54.pdf::chunk-0058"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_023",
+    "question": "What does the No-RAG fallback do when an AwF method predicts an answer is not faithful?",
+    "expected_answer": "When `v = 0`, the No-RAG fallback replaces the answer with one generated by prompting the LLM to use its parametric memory, without access to retrieved content.",
+    "relevant_documents": [
+      "2025.ijcnlp-long.56.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.ijcnlp-long.56.pdf::chunk-0062",
+      "2025.ijcnlp-long.56.pdf::chunk-0063"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_024",
+    "question": "How does Ragas compute its faithfulness score for an answer?",
+    "expected_answer": "Ragas first uses an LLM to break the answer into shorter statements, then checks whether each statement is supported by the context. The faithfulness score is the number of supported statements divided by the total number of statements.",
+    "relevant_documents": [
+      "2309.15217v2.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2309.15217v2.pdf::chunk-0024",
+      "2309.15217v2.pdf::chunk-0025",
+      "2309.15217v2.pdf::chunk-0026",
+      "2309.15217v2.pdf::chunk-0027"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "eval_025",
+    "question": "What limitations does the faithfulness review identify for question-answering-based faithfulness metrics?",
+    "expected_answer": "They depend on both the question-generation model and the question-answering model, so low-quality generated questions or wrong answers despite adequate context can make faithfulness evaluation unreliable. They also focus on extractive information, making them less suited to tasks requiring more abstractive reasoning, and they add computational overhead from the extra models.",
+    "relevant_documents": [
+      "2501.00269v1.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2501.00269v1.pdf::chunk-0036",
+      "2501.00269v1.pdf::chunk-0037"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_026",
+    "question": "Which cross-domain changes did ARES test to evaluate whether its LLM judges generalize?",
+    "expected_answer": "ARES tested changes in query type, changes in document type, and changes in both query and document type between training and test settings.",
+    "relevant_documents": [
+      "2024.naacl-long.20.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2024.naacl-long.20.pdf::chunk-0073",
+      "2024.naacl-long.20.pdf::chunk-0074"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_027",
+    "question": "What limitation does the Vectara paper identify when evaluating only hallucination or faithfulness?",
+    "expected_answer": "The paper says this evaluation does not address the overall quality or helpfulness of summaries and answers. It also notes that copying the article could avoid hallucinations even though summary and answer quality remain a separate concern.",
+    "relevant_documents": [
+      "2025.emnlp-industry.54.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.emnlp-industry.54.pdf::chunk-0062",
+      "2025.emnlp-industry.54.pdf::chunk-0063"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "eval_028",
+    "question": "What assumption does the Trivial faithfulness prediction baseline make?",
+    "expected_answer": "The Trivial baseline always predicts `v = 1`, meaning it assumes the answer produced by the generation method is always faithful.",
+    "relevant_documents": [
+      "2025.ijcnlp-long.56.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2025.ijcnlp-long.56.pdf::chunk-0038"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_029",
+    "question": "What annotator agreement rates did WikiEval report for faithfulness, context relevance, and answer relevance?",
+    "expected_answer": "The two annotators agreed in around 95% of cases for faithfulness and context relevance, and around 90% of cases for answer relevance.",
+    "relevant_documents": [
+      "2309.15217v2.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2309.15217v2.pdf::chunk-0036"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "eval_030",
+    "question": "What tradeoff does the faithfulness review describe between automatic metrics and human evaluation?",
+    "expected_answer": "Automatic metrics are scalable and efficient, but may miss nuanced errors or factual inconsistencies. Human evaluation is more reliable for subjective and complex dimensions, but is resource-intensive, time-consuming, and prone to subjective variation.",
+    "relevant_documents": [
+      "2501.00269v1.pdf"
+    ],
+    "relevant_chunk_ids": [
+      "2501.00269v1.pdf::chunk-0023",
+      "2501.00269v1.pdf::chunk-0024"
+    ],
+    "difficulty": "medium"
+  }
+]

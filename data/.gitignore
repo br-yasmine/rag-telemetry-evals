@@ -1,0 +1,10 @@
+# Raw documentation is never committed: `ragdocs download` recreates it exactly.
+raw/
+# Built indexes and model weights are generated locally.
+index/
+model_cache/
+# Leftovers from the earlier PDF prototype (see archive/pdf-prototype/).
+raw_pdfs/
+embeddings/
+chroma_db/
+# Everything else in data/ (e.g. eval_questions.json) IS committed.

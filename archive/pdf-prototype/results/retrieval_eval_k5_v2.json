@@ -1,0 +1,650 @@
+{
+  "results": [
+    {
+      "id": "eval_001",
+      "question": "What three dimensions does ARES use to evaluate RAG systems?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2024.naacl-long.20.pdf::chunk-0002"
+      ],
+      "ranked_retrieved_ids": [
+        "2024.naacl-long.20.pdf::chunk-0009",
+        "2024.naacl-long.20.pdf::chunk-0064",
+        "2024.naacl-long.20.pdf::chunk-0003",
+        "2024.naacl-long.20.pdf::chunk-0021",
+        "2024.naacl-long.20.pdf::chunk-0059"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_002",
+      "question": "What two leaderboard-related efforts does Vectara describe for benchmarking hallucination or faithfulness in RAG?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0003",
+        "2025.emnlp-industry.54.pdf::chunk-0004"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0008",
+        "2025.emnlp-industry.54.pdf::chunk-0060",
+        "2025.emnlp-industry.54.pdf::chunk-0019",
+        "2025.emnlp-industry.54.pdf::chunk-0003",
+        "2025.emnlp-industry.54.pdf::chunk-0017"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.5,
+        "reciprocal_rank_at_5": 0.25
+      }
+    },
+    {
+      "id": "eval_003",
+      "question": "How does the Answering with Faithfulness task tie faithfulness checking into the process of generating an answer?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0003"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0036",
+        "2025.ijcnlp-long.56.pdf::chunk-0009",
+        "2025.ijcnlp-long.56.pdf::chunk-0037",
+        "2025.ijcnlp-long.56.pdf::chunk-0038",
+        "2025.ijcnlp-long.56.pdf::chunk-0003"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.2
+      }
+    },
+    {
+      "id": "eval_004",
+      "question": "What three aspects of a RAG pipeline does Ragas aim to evaluate?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2309.15217v2.pdf::chunk-0002",
+        "2309.15217v2.pdf::chunk-0003"
+      ],
+      "ranked_retrieved_ids": [
+        "2309.15217v2.pdf::chunk-0003",
+        "2024.naacl-long.20.pdf::chunk-0010",
+        "2309.15217v2.pdf::chunk-0047",
+        "2024.naacl-long.20.pdf::chunk-0021",
+        "2024.naacl-long.20.pdf::chunk-0050"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.5,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_005",
+      "question": "According to the faithfulness metrics review, what kind of evaluator is commonly most correlated with human judgment?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2501.00269v1.pdf::chunk-0001",
+        "2501.00269v1.pdf::chunk-0098"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0020",
+        "2501.00269v1.pdf::chunk-0142",
+        "2501.00269v1.pdf::chunk-0109",
+        "2501.00269v1.pdf::chunk-0098",
+        "2501.00269v1.pdf::chunk-0024"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.5,
+        "reciprocal_rank_at_5": 0.25
+      }
+    },
+    {
+      "id": "eval_006",
+      "question": "What three inputs does ARES require to improve evaluation data efficiency?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2024.naacl-long.20.pdf::chunk-0011"
+      ],
+      "ranked_retrieved_ids": [
+        "2024.naacl-long.20.pdf::chunk-0031",
+        "2024.naacl-long.20.pdf::chunk-0021",
+        "2024.naacl-long.20.pdf::chunk-0082",
+        "2024.naacl-long.20.pdf::chunk-0011",
+        "2024.naacl-long.20.pdf::chunk-0009"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.25
+      }
+    },
+    {
+      "id": "eval_007",
+      "question": "What improvements did HHEM-2.0 add over HHEM-1.0-open?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0020"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0020",
+        "2025.emnlp-industry.54.pdf::chunk-0021",
+        "2025.emnlp-industry.54.pdf::chunk-0045",
+        "2025.emnlp-industry.54.pdf::chunk-0031",
+        "2025.ijcnlp-long.56.pdf::chunk-0050"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_008",
+      "question": "In AwF evaluation, what tradeoff do the tailored precision and recall metrics try to capture?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0025"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0012",
+        "2025.ijcnlp-long.56.pdf::chunk-0052",
+        "2025.ijcnlp-long.56.pdf::chunk-0041",
+        "2025.ijcnlp-long.56.pdf::chunk-0010",
+        "2025.ijcnlp-long.56.pdf::chunk-0058"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_009",
+      "question": "What is Ragas designed to evaluate without requiring reference answers?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2309.15217v2.pdf::chunk-0001"
+      ],
+      "ranked_retrieved_ids": [
+        "2024.naacl-long.20.pdf::chunk-0010",
+        "2309.15217v2.pdf::chunk-0047",
+        "2309.15217v2.pdf::chunk-0046",
+        "2309.15217v2.pdf::chunk-0020",
+        "2309.15217v2.pdf::chunk-0021"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_010",
+      "question": "According to the review, which two techniques are associated with more faithful LLM outputs?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2501.00269v1.pdf::chunk-0002"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0109",
+        "2501.00269v1.pdf::chunk-0110",
+        "2501.00269v1.pdf::chunk-0130",
+        "2501.00269v1.pdf::chunk-0010",
+        "2501.00269v1.pdf::chunk-0124"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_011",
+      "question": "After ARES receives in-domain passages, what sequence of steps does it use to evaluate RAG systems?",
+      "difficulty": "hard",
+      "expected_ids": [
+        "2024.naacl-long.20.pdf::chunk-0012",
+        "2024.naacl-long.20.pdf::chunk-0013"
+      ],
+      "ranked_retrieved_ids": [
+        "2024.naacl-long.20.pdf::chunk-0009",
+        "2024.naacl-long.20.pdf::chunk-0021",
+        "2024.naacl-long.20.pdf::chunk-0008",
+        "2024.naacl-long.20.pdf::chunk-0064",
+        "2024.naacl-long.20.pdf::chunk-0020"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_012",
+      "question": "How does FaithJudge evaluate a new candidate response without additional model training?",
+      "difficulty": "hard",
+      "expected_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0010",
+        "2025.emnlp-industry.54.pdf::chunk-0011"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0028",
+        "2025.emnlp-industry.54.pdf::chunk-0047",
+        "2025.emnlp-industry.54.pdf::chunk-0049",
+        "2025.emnlp-industry.54.pdf::chunk-0048",
+        "2025.emnlp-industry.54.pdf::chunk-0052"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_013",
+      "question": "Besides generating an answer, what additional signal does an AwF model attach to it?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0009"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0054",
+        "2025.ijcnlp-long.56.pdf::chunk-0167",
+        "2025.ijcnlp-long.56.pdf::chunk-0058",
+        "2025.ijcnlp-long.56.pdf::chunk-0070",
+        "2025.ijcnlp-long.56.pdf::chunk-0032"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_014",
+      "question": "Why is a hidden-state classifier unsuitable for some API-based LLM systems, and what strategy does SelfCheckGPT use instead?",
+      "difficulty": "hard",
+      "expected_ids": [
+        "2309.15217v2.pdf::chunk-0014",
+        "2309.15217v2.pdf::chunk-0015"
+      ],
+      "ranked_retrieved_ids": [
+        "2309.15217v2.pdf::chunk-0014",
+        "2024.naacl-long.20.pdf::chunk-0016",
+        "2024.naacl-long.20.pdf::chunk-0081",
+        "2501.00269v1.pdf::chunk-0110",
+        "2309.15217v2.pdf::chunk-0015"
+      ],
+      "metrics": {
+        "precision_at_5": 0.4,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_015",
+      "question": "How does the faithfulness review define hallucinations in LLM outputs?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2501.00269v1.pdf::chunk-0010",
+        "2501.00269v1.pdf::chunk-0011"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0002",
+        "2501.00269v1.pdf::chunk-0130",
+        "2501.00269v1.pdf::chunk-0010",
+        "2501.00269v1.pdf::chunk-0006",
+        "2501.00269v1.pdf::chunk-0008"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.5,
+        "reciprocal_rank_at_5": 0.3333333333333333
+      }
+    },
+    {
+      "id": "eval_016",
+      "question": "What information does PPI combine to build confidence intervals for ARES performance estimates?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2024.naacl-long.20.pdf::chunk-0036"
+      ],
+      "ranked_retrieved_ids": [
+        "2024.naacl-long.20.pdf::chunk-0036",
+        "2024.naacl-long.20.pdf::chunk-0132",
+        "2024.naacl-long.20.pdf::chunk-0038",
+        "2024.naacl-long.20.pdf::chunk-0126",
+        "2024.naacl-long.20.pdf::chunk-0055"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_017",
+      "question": "What labels did FaithBench annotators use for hallucinations, and what did each label mean?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0025"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0025",
+        "2025.emnlp-industry.54.pdf::chunk-0029",
+        "2025.emnlp-industry.54.pdf::chunk-0028",
+        "2025.emnlp-industry.54.pdf::chunk-0024",
+        "2025.emnlp-industry.54.pdf::chunk-0097"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_018",
+      "question": "In the formal AwF setup, what does the binary faithfulness indicator try to predict?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0023"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0058",
+        "2025.ijcnlp-long.56.pdf::chunk-0027",
+        "2025.ijcnlp-long.56.pdf::chunk-0023",
+        "2025.ijcnlp-long.56.pdf::chunk-0026",
+        "2025.ijcnlp-long.56.pdf::chunk-0028"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.3333333333333333
+      }
+    },
+    {
+      "id": "eval_019",
+      "question": "Why does Ragas prefer retrieved context that is focused rather than overly long?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2309.15217v2.pdf::chunk-0023"
+      ],
+      "ranked_retrieved_ids": [
+        "2309.15217v2.pdf::chunk-0022",
+        "2024.naacl-long.20.pdf::chunk-0010",
+        "2309.15217v2.pdf::chunk-0003",
+        "2024.naacl-long.20.pdf::chunk-0005",
+        "2309.15217v2.pdf::chunk-0023"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.2
+      }
+    },
+    {
+      "id": "eval_020",
+      "question": "Why does the faithfulness review say one universal definition of faithfulness is difficult across summarization and open question answering?",
+      "difficulty": "hard",
+      "expected_ids": [
+        "2501.00269v1.pdf::chunk-0015",
+        "2501.00269v1.pdf::chunk-0016"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0112",
+        "2501.00269v1.pdf::chunk-0153",
+        "2501.00269v1.pdf::chunk-0088",
+        "2501.00269v1.pdf::chunk-0015",
+        "2501.00269v1.pdf::chunk-0001"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.5,
+        "reciprocal_rank_at_5": 0.25
+      }
+    },
+    {
+      "id": "eval_021",
+      "question": "How does ARES create weak versus strong negative examples for context relevance?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2024.naacl-long.20.pdf::chunk-0026",
+        "2024.naacl-long.20.pdf::chunk-0027"
+      ],
+      "ranked_retrieved_ids": [
+        "2024.naacl-long.20.pdf::chunk-0083",
+        "2024.naacl-long.20.pdf::chunk-0056",
+        "2024.naacl-long.20.pdf::chunk-0014",
+        "2024.naacl-long.20.pdf::chunk-0012",
+        "2024.naacl-long.20.pdf::chunk-0021"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_022",
+      "question": "What three task types are included in RAGTruth, and what does its data-to-text task produce?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0057",
+        "2025.emnlp-industry.54.pdf::chunk-0058"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0120",
+        "2024.naacl-long.20.pdf::chunk-0006",
+        "2025.ijcnlp-long.56.pdf::chunk-0019",
+        "2024.naacl-long.20.pdf::chunk-0010",
+        "2025.emnlp-industry.54.pdf::chunk-0006"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_023",
+      "question": "What does the No-RAG fallback do when an AwF method predicts an answer is not faithful?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0062",
+        "2025.ijcnlp-long.56.pdf::chunk-0063"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0062",
+        "2025.ijcnlp-long.56.pdf::chunk-0058",
+        "2025.ijcnlp-long.56.pdf::chunk-0066",
+        "2025.ijcnlp-long.56.pdf::chunk-0171",
+        "2025.ijcnlp-long.56.pdf::chunk-0070"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.5,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_024",
+      "question": "How does Ragas compute its faithfulness score for an answer?",
+      "difficulty": "hard",
+      "expected_ids": [
+        "2309.15217v2.pdf::chunk-0024",
+        "2309.15217v2.pdf::chunk-0025",
+        "2309.15217v2.pdf::chunk-0026",
+        "2309.15217v2.pdf::chunk-0027"
+      ],
+      "ranked_retrieved_ids": [
+        "2309.15217v2.pdf::chunk-0047",
+        "2309.15217v2.pdf::chunk-0021",
+        "2025.ijcnlp-long.56.pdf::chunk-0168",
+        "2025.ijcnlp-long.56.pdf::chunk-0023",
+        "2025.ijcnlp-long.56.pdf::chunk-0019"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_025",
+      "question": "What limitations does the faithfulness review identify for question-answering-based faithfulness metrics?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2501.00269v1.pdf::chunk-0036",
+        "2501.00269v1.pdf::chunk-0037"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0119",
+        "2501.00269v1.pdf::chunk-0071",
+        "2501.00269v1.pdf::chunk-0036",
+        "2501.00269v1.pdf::chunk-0037",
+        "2501.00269v1.pdf::chunk-0104"
+      ],
+      "metrics": {
+        "precision_at_5": 0.4,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.3333333333333333
+      }
+    },
+    {
+      "id": "eval_026",
+      "question": "Which cross-domain changes did ARES test to evaluate whether its LLM judges generalize?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2024.naacl-long.20.pdf::chunk-0073",
+        "2024.naacl-long.20.pdf::chunk-0074"
+      ],
+      "ranked_retrieved_ids": [
+        "2024.naacl-long.20.pdf::chunk-0073",
+        "2024.naacl-long.20.pdf::chunk-0075",
+        "2024.naacl-long.20.pdf::chunk-0074",
+        "2024.naacl-long.20.pdf::chunk-0131",
+        "2024.naacl-long.20.pdf::chunk-0059"
+      ],
+      "metrics": {
+        "precision_at_5": 0.4,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_027",
+      "question": "What limitation does the Vectara paper identify when evaluating only hallucination or faithfulness?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2025.emnlp-industry.54.pdf::chunk-0062",
+        "2025.emnlp-industry.54.pdf::chunk-0063"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0130",
+        "2501.00269v1.pdf::chunk-0009",
+        "2025.emnlp-industry.54.pdf::chunk-0008",
+        "2501.00269v1.pdf::chunk-0002",
+        "2025.emnlp-industry.54.pdf::chunk-0019"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_028",
+      "question": "What assumption does the Trivial faithfulness prediction baseline make?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0038"
+      ],
+      "ranked_retrieved_ids": [
+        "2025.ijcnlp-long.56.pdf::chunk-0038",
+        "2025.ijcnlp-long.56.pdf::chunk-0023",
+        "2501.00269v1.pdf::chunk-0110",
+        "2501.00269v1.pdf::chunk-0142",
+        "2501.00269v1.pdf::chunk-0109"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      }
+    },
+    {
+      "id": "eval_029",
+      "question": "What annotator agreement rates did WikiEval report for faithfulness, context relevance, and answer relevance?",
+      "difficulty": "easy",
+      "expected_ids": [
+        "2309.15217v2.pdf::chunk-0036"
+      ],
+      "ranked_retrieved_ids": [
+        "2309.15217v2.pdf::chunk-0040",
+        "2309.15217v2.pdf::chunk-0039",
+        "2309.15217v2.pdf::chunk-0032",
+        "2309.15217v2.pdf::chunk-0037",
+        "2309.15217v2.pdf::chunk-0038"
+      ],
+      "metrics": {
+        "precision_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      }
+    },
+    {
+      "id": "eval_030",
+      "question": "What tradeoff does the faithfulness review describe between automatic metrics and human evaluation?",
+      "difficulty": "medium",
+      "expected_ids": [
+        "2501.00269v1.pdf::chunk-0023",
+        "2501.00269v1.pdf::chunk-0024"
+      ],
+      "ranked_retrieved_ids": [
+        "2501.00269v1.pdf::chunk-0020",
+        "2501.00269v1.pdf::chunk-0021",
+        "2501.00269v1.pdf::chunk-0024",
+        "2501.00269v1.pdf::chunk-0018",
+        "2501.00269v1.pdf::chunk-0109"
+      ],
+      "metrics": {
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.5,
+        "reciprocal_rank_at_5": 0.3333333333333333
+      }
+    }
+  ],
+  "summaries": {
+    "overall": {
+      "question_count": 30,
+      "precision_at_5": 0.14,
+      "recall_at_5": 0.48333333333333334,
+      "mrr_at_5": 0.35777777777777775
+    },
+    "by_difficulty": {
+      "easy": {
+        "question_count": 11,
+        "precision_at_5": 0.10909090909090911,
+        "recall_at_5": 0.5,
+        "mrr_at_5": 0.33636363636363636
+      },
+      "hard": {
+        "question_count": 5,
+        "precision_at_5": 0.12000000000000002,
+        "recall_at_5": 0.3,
+        "mrr_at_5": 0.25
+      },
+      "medium": {
+        "question_count": 14,
+        "precision_at_5": 0.17142857142857146,
+        "recall_at_5": 0.5357142857142857,
+        "mrr_at_5": 0.41309523809523807
+      }
+    }
+  }
+}

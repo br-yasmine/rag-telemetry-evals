@@ -217,10 +217,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Local source PDFs are reproducible via scripts/download_pdfs.py.
-data/raw_pdfs/*.pdf
+# macOS
+.DS_Store
 
-# Generated local artifacts.
-data/embeddings/
-data/model_cache/
-data/chroma_db/
+# Raw docs, indexes and model weights are ignored in data/.gitignore.

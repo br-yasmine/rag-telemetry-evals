@@ -1,5 +1,15 @@
-python-dotenv
-pypdf
-sentence-transformers
-chromadb
-requests
+# Exact versions this project was built and run with (Python 3.13, macOS on Apple Silicon).
+# Install with:  pip install -r requirements.txt && pip install -e .
+beautifulsoup4==4.15.0
+chromadb==1.5.9
+lxml==6.2.1
+numpy==2.5.2
+PyYAML==6.0.3
+requests==2.34.2
+rich==15.0.0
+sentence-transformers==6.0.0
+torch==2.13.0
+transformers==5.15.1
+
+# Development
+pytest==9.2.0

@@ -1,0 +1,76 @@
+# Phase 0 baseline: deliberately plain.
+#
+# Every later experiment is a copy of this file with ONE thing changed, so the
+# before/after numbers isolate the effect of that one change.
+
+experiment: baseline
+description: >-
+  Plain baseline: full-page HTML text (navigation included), fixed 254-token
+  chunks, MiniLM embeddings, ChromaDB dense search, Llama 3.2 via Ollama.
+seed: 42
+
+corpus:
+  raw_dir: data/raw
+  sources:
+    - name: pandas
+      version: "3.1"
+      archive_url: https://pandas.pydata.org/pandas-docs/version/3.1/pandas.zip
+      base_url: https://pandas.pydata.org/pandas-docs/version/3.1/
+      # v1 scope: the user guide, the API reference and the getting-started tutorials.
+      include:
+        - "user_guide/*.html"
+        - "reference/**/*.html"
+        - "getting_started/**/*.html"
+      exclude: []
+
+    - name: scikit-learn
+      version: "1.10"
+      archive_url: https://scikit-learn.org/1.10/_downloads/scikit-learn-docs.zip
+      base_url: https://scikit-learn.org/1.10/
+      # v1 scope: user guide (modules/), API reference (modules/generated/, api/),
+      # dataset docs and the user-facing top-level pages. The example gallery
+      # (auto_examples/) is left out of v1 to keep the corpus small.
+      include:
+        - "modules/**/*.html"
+        - "api/*.html"
+        - "datasets/*.html"
+        - "getting_started.html"
+        - "common_pitfalls.html"
+        - "glossary.html"
+        - "faq.html"
+        - "data_transforms.html"
+        - "model_persistence.html"
+        - "metadata_routing.html"
+        - "visualizations.html"
+      exclude: []
+
+parsing:
+  # full_page: all visible text in <body>, sidebars and footers included.
+  # Cleaner parsing (main content only) is a Phase 3 experiment.
+  mode: full_page
+
+chunking:
+  strategy: fixed_tokens        # fixed-size windows, ignoring headings and sentences
+  # Tokens, counted with the embedding model's tokenizer. MiniLM reads at most
+  # 256 tokens including [CLS] and [SEP], so 254 is the largest chunk it embeds whole.
+  chunk_size: 254
+  chunk_overlap: 32             # tokens shared by consecutive chunks
+
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 128
+  device: auto                  # auto -> mps on Apple Silicon, else cuda, else cpu
+  cache_dir: data/model_cache
+
+index:
+  dir: data/index               # the index is stored in data/index/<experiment>/
+
+retrieval:
+  top_k: 5
+
+generation:
+  model: llama3.2
+  ollama_url: http://localhost:11434
+  temperature: 0.0
+  num_ctx: 4096
+  timeout_s: 180
