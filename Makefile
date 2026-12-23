@@ -3,7 +3,7 @@ PYTHON ?= venv/bin/python
 CONFIG ?= configs/baseline.yaml
 Q ?= How do I fill missing values in a DataFrame?
 
-.PHONY: help setup download build ask chat search info test clean-index
+.PHONY: help setup download build ask chat search info label eval eval-check eval-answers test clean-index
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -30,6 +30,18 @@ search:          ## retrieval only, no LLM:  make search Q="..."
 
 info:            ## what the current index contains
 	$(PYTHON) -m ragdocs info -c $(CONFIG)
+
+label:           ## write and label evaluation questions interactively
+	$(PYTHON) -m ragdocs label -c $(CONFIG)
+
+eval-check:      ## validate data/eval_questions.json (no retrieval)
+	$(PYTHON) -m ragdocs eval --check -c $(CONFIG)
+
+eval:            ## retrieval metrics on the eval set, logged to results/:  make eval NOTE="..."
+	$(PYTHON) -m ragdocs eval -c $(CONFIG) --note "$(NOTE)"
+
+eval-answers:    ## metrics + refusal/citation rates (runs the LLM, a few minutes)
+	$(PYTHON) -m ragdocs eval --answers -c $(CONFIG) --note "$(NOTE)"
 
 test:            ## run the unit tests
 	$(PYTHON) -m pytest

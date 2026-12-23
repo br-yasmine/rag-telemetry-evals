@@ -4,7 +4,7 @@
 
 A local retrieval-augmented question-answering system over the official pandas and scikit-learn docs. The goal isn't just that it works. It's built to be **measured, diagnosed and improved one change at a time**, with every number coming from a real, reproducible run.
 
-> **Status: Week 1 of 6 (Phase 0) complete.** A plain baseline answers with citations from one command. There are **no quality metrics yet**: the evaluation set and `evaluate.py` are Week 2. See the [roadmap](#roadmap).
+> **Status: Week 2 of 6 in progress.** The plain baseline answers with citations (Week 1), and the evaluation tooling (`ragdocs eval`: Recall@k, MRR and nDCG at 5/10/20) is built and tested. The hand-written question set is being written, so there are **no quality metrics yet**. See the [roadmap](#roadmap).
 
 ---
 
@@ -88,6 +88,9 @@ ragdocs ask "How do I fill missing values in a DataFrame?"
 | `ragdocs chat` | interactive questions |
 | `ragdocs search "…"` | retrieval only, no LLM, to inspect what the retriever finds |
 | `ragdocs info` | what the current index contains and how it was built |
+| `ragdocs eval` | Recall@k, MRR, nDCG at 5/10/20 on the evaluation set, logged to `results/` (`--answers`, `--check`) |
+| `ragdocs label` | write and label evaluation questions interactively |
+| `ragdocs pages "…"` | find a doc page's label by its title |
 | `ragdocs download` | fetch the pinned HTML docs (same as `python scripts/download_docs.py`) |
 
 Every command takes `-c configs/<experiment>.yaml`. `make help` lists the same commands as Make targets.
@@ -109,13 +112,25 @@ The index records a fingerprint of the settings that shape it. If the config cha
 
 The raw docs are **never committed**: `ragdocs download` fetches the official zipped HTML builds and records each archive's SHA-256 in `data/raw/<library>/MANIFEST.json`. In total, 3,276 pages were in scope; 843 Sphinx redirect stubs were skipped, leaving 2,433 pages (27.2M characters) and 38,247 chunks.
 
+## Evaluation
+
+Retrieval is scored on a fixed, hand-written set of questions (`data/eval_questions.json`), each labelled with the documentation **page(s)** that answer it. Labels are pages rather than chunk IDs, so they survive re-chunking. A few questions have no answer in the docs, to test refusal.
+
+```bash
+ragdocs eval --check                          # every label must resolve to a real page
+ragdocs eval --note "what changed"            # Recall / MRR / nDCG at k = 5, 10, 20
+ragdocs eval --answers                        # + refusal rate and citation rate (runs the LLM)
+```
+
+Each run appends one row to [`results/experiments.csv`](results/) (git commit, config fingerprint, SHA-256 of the question set) and saves per-question rankings to `results/runs/`. That's what makes the before-and-after table reproducible. How the set is written and scored is in [`docs/eval-guide.md`](docs/eval-guide.md).
+
 ## Results
 
-**There are no metrics yet, deliberately.** The plan's rule is that every number in this table must come from a real run on a fixed question set. That set gets written by hand in Week 2.
+**There are no metrics yet, deliberately.** Every number in this table must come from a real run on the fixed question set, which is still being written.
 
 | Experiment | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | Notes |
 |---|---|---|---|---|---|
-| baseline | — | — | — | — | Week 2 |
+| baseline | — | — | — | — | pending the question set |
 
 Measured so far (indexing, M3 Pro): parsing 30 s, chunking 10 s, embedding 97 s on MPS, storing 31 s, so **2.8 min** for the full build. Retrieval takes about 20 to 70 ms per question and generation about 1 to 9 s.
 
@@ -124,7 +139,7 @@ Measured so far (indexing, M3 Pro): parsing 30 s, chunking 10 s, embedding 97 s 
 Following the six-week plan; the weeks set the order, not fixed dates.
 
 - [x] **Week 1 · Phase 0: scope and plain baseline.** Download script, config-driven pipeline, one-command cited answers. See [`docs/week-01.md`](docs/week-01.md).
-- [ ] **Week 2 · Phase 1: evaluation set.** 40 to 60 real questions labelled by page or heading (not chunk ID), a few unanswerable ones, and `evaluate.py` reporting Recall@k, MRR and nDCG at k = 5, 10, 20, with one row per run in `results/experiments.csv`.
+- [ ] **Week 2 · Phase 1: evaluation set.** `evaluate.py` with Recall@k, MRR and nDCG at 5/10/20, one row per run in `results/experiments.csv` ✅; labelling and validation tools ✅; 40 to 60 hand-written questions and the first baseline numbers ⏳. See [`docs/week-02.md`](docs/week-02.md).
 - [ ] **Week 3 · Phase 2 and start of Phase 3: error analysis**, cleaner parsing, chunk-size experiments.
 - [ ] **Week 4 · Phase 3: BM25 hybrid** with reciprocal rank fusion, and a cross-encoder reranker.
 - [ ] **Week 5 · Phase 4: automatic citation checking**, a measured refusal rate, latency.
@@ -142,9 +157,13 @@ src/ragdocs/
   index.py                 embed and store in ChromaDB, write the build manifest
   retrieve.py              dense retrieval (BM25 and rerank come later)
   generate.py              prompt, Llama 3.2 via Ollama, citation parsing
-  cli.py                   the `ragdocs` command
-tests/                     chunking, parsing, scope, config and citation tests (36, no models needed)
-docs/week-01.md            what was built in Week 1, decisions and first observations
+  labels.py                evaluation set: page labels from URLs, validation against the corpus
+  evaluate.py              Recall@k, MRR, nDCG, Precision; run logging
+  cli.py, eval_cli.py      the `ragdocs` command
+data/eval_questions.json   the hand-written evaluation set (example format: eval_questions.example.json)
+results/experiments.csv    one row per evaluation run; per-question details in results/runs/
+tests/                     65 tests: chunking, parsing, labels, metrics, config, citations (no models needed)
+docs/                      week-by-week logs and the evaluation guide
 archive/pdf-prototype/     the earlier prototype over RAG-evaluation papers (superseded)
 ```
 
@@ -157,5 +176,6 @@ These are known trade-offs, stated up front:
 - **The baseline is deliberately plain.** Pages are indexed with their navigation sidebars and footers; on this corpus that's about 61 to 70% of the text (measured in Week 1). Cleaning it up is a Phase 3 experiment that needs a "before" number first.
 - **Citations are page-level.** Fixed-size chunks don't follow headings yet, so a citation points to a page, not a section.
 - **Citations are parsed but not yet verified.** The answer's `[n]` markers are matched to sources, but checking that a source really supports the claim is Week 5. A small 3B model can still misstate details or make up example output.
+- **The evaluation set is self-built and modest in size** (40 to 60 questions), so metrics are indicative, not definitive.
 - **The corpus is small**: two libraries, the example gallery excluded. Results may not carry over to larger or messier doc sets.
 - **No conversation memory**: each question is answered on its own.

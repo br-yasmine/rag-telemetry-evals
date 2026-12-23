@@ -27,6 +27,7 @@ from . import __version__
 from .config import ConfigError, load_config
 from .download import corpus_is_ready, download_all
 from .generate import Answer, OllamaError, answer, ollama_available
+from .labels import LabelError
 from .index import IndexNotFoundError, StaleIndexError, build_index, index_status, read_index_manifest
 from .retrieve import Hit, Retriever
 
@@ -258,6 +259,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("info", parents=[common], help="show what the index contains")
     p.set_defaults(func=cmd_info)
+
+    from .eval_cli import register as register_eval_commands
+
+    register_eval_commands(sub, common)
     return parser
 
 
@@ -266,7 +271,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = load_config(args.config)
         args.func(config, args)
-    except (ConfigError, IndexNotFoundError, StaleIndexError, OllamaError, FileNotFoundError) as error:
+    except (
+        ConfigError, IndexNotFoundError, StaleIndexError, OllamaError, FileNotFoundError, LabelError,
+    ) as error:
         console.print(f"[bold red]error:[/] {error}")
         return 1
     except KeyboardInterrupt:

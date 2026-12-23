@@ -1,0 +1,50 @@
+{
+  "about": "EXAMPLE ONLY: shows the format and smoke-tests `ragdocs eval`. Not the evaluation set; never report numbers from it. Write the real set in data/eval_questions.json with `ragdocs label` (see docs/eval-guide.md).",
+  "questions": [
+    {
+      "id": "ex01",
+      "question": "How do I drop the rows of a DataFrame that contain missing values?",
+      "answerable": true,
+      "library": "pandas",
+      "category": "how-to",
+      "relevant": [
+        "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html",
+        {"library": "pandas", "page": "user_guide/missing_data.html", "heading": "Dropping missing data"}
+      ]
+    },
+    {
+      "id": "ex02",
+      "question": "Which scaler should I use when my features have a lot of outliers?",
+      "answerable": true,
+      "library": "scikit-learn",
+      "category": "concept",
+      "relevant": [
+        "https://scikit-learn.org/stable/modules/preprocessing.html#scaling-data-with-outliers",
+        "scikit-learn/modules/generated/sklearn.preprocessing.RobustScaler.html"
+      ]
+    },
+    {
+      "id": "ex03",
+      "question": "What does the stratify argument of train_test_split do?",
+      "answerable": true,
+      "library": "scikit-learn",
+      "category": "api",
+      "relevant": ["https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"],
+      "notes": "Label written from the API page before running the assistant."
+    },
+    {
+      "id": "ex04",
+      "question": "How do I fine-tune BERT with the Hugging Face Trainer?",
+      "answerable": false,
+      "category": "unanswerable"
+    },
+    {
+      "id": "ex05",
+      "question": "How do I read a live Kafka topic into a DataFrame?",
+      "answerable": false,
+      "library": "pandas",
+      "category": "unanswerable",
+      "notes": "pandas has no Kafka reader; a correct system refuses."
+    }
+  ]
+}
