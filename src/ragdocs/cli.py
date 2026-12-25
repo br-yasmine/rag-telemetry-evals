@@ -7,6 +7,11 @@ Commands
     chat       ask questions interactively
     search     show the retrieved chunks only (no LLM), to inspect retrieval
     info       show what the current index contains
+    eval       score retrieval on the evaluation set (Recall@k, MRR, nDCG)
+    errors     explain every retrieval failure and confirm its cause
+    compare    compare logged experiments question by question
+    label      write and label evaluation questions interactively
+    pages      find a documentation page's label by its title
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ from . import __version__
 from .config import ConfigError, load_config
 from .download import corpus_is_ready, download_all
 from .generate import Answer, OllamaError, answer, ollama_available
+from .compare import CompareError
 from .labels import LabelError
 from .index import IndexNotFoundError, StaleIndexError, build_index, index_status, read_index_manifest
 from .retrieve import Hit, Retriever
@@ -272,7 +278,7 @@ def main(argv: list[str] | None = None) -> int:
         config = load_config(args.config)
         args.func(config, args)
     except (
-        ConfigError, IndexNotFoundError, StaleIndexError, OllamaError, FileNotFoundError, LabelError,
+        ConfigError, IndexNotFoundError, StaleIndexError, OllamaError, FileNotFoundError, LabelError, CompareError,
     ) as error:
         console.print(f"[bold red]error:[/] {error}")
         return 1

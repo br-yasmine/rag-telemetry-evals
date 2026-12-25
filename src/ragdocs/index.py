@@ -18,6 +18,7 @@ import os
 import platform
 import random
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from functools import lru_cache
 from importlib.metadata import version as pkg_version
@@ -28,7 +29,7 @@ from rich.console import Console
 
 from .config import Config
 from .download import read_manifest
-from .ingest import IngestStats, chunk_documents, iter_documents, load_tokenizer
+from .ingest import IngestStats, chunk_documents, iter_documents, load_tokenizer, split_by_offsets
 
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
@@ -104,11 +105,41 @@ def load_embedder(config: Config):
     return _load_embedder(config.embedding.model, resolve_device(config.embedding.device), cache)
 
 
+def window_text(tokenizer, text: str, size: int) -> list[tuple[str, int]]:
+    """Consecutive, non-overlapping pieces of ``text`` of at most ``size`` tokens."""
+    offsets = tokenizer(
+        text, add_special_tokens=False, return_offsets_mapping=True, truncation=False, verbose=False
+    )["offset_mapping"]
+    if len(offsets) <= size:
+        return [(text, max(1, len(offsets)))]
+    return split_by_offsets(text, offsets, size, 0)
+
+
 def embed(config: Config, texts: list[str], show_progress: bool = False) -> np.ndarray:
     """L2-normalised embeddings, so cosine similarity is a plain dot product."""
     model = load_embedder(config)
 
     def encode(part: list[str]) -> np.ndarray:
+        if config.embedding.long_text == "mean_windows":
+            return encode_mean_windows(part)
+        return encode_once(part)
+
+    def encode_mean_windows(part: list[str]) -> np.ndarray:
+        # Cut long texts into pieces the model can read whole, embed each piece,
+        # and average them weighted by length. A short text is a single piece, so
+        # it gets the same vector as without this option.
+        pieces, owners, weights = [], [], []
+        for owner, text in enumerate(part):
+            for piece, n_tokens in window_text(model.tokenizer, text, int(model.max_seq_length) - 2):
+                pieces.append(piece)
+                owners.append(owner)
+                weights.append(n_tokens)
+        vectors = encode_once(pieces)
+        pooled = np.zeros((len(part), vectors.shape[1]), dtype=np.float32)
+        np.add.at(pooled, owners, vectors * np.array(weights, dtype=np.float32)[:, None])
+        return pooled / np.linalg.norm(pooled, axis=1, keepdims=True)
+
+    def encode_once(part: list[str]) -> np.ndarray:
         return model.encode(
             part,
             batch_size=config.embedding.batch_size,
@@ -229,13 +260,14 @@ def build_index(config: Config, force: bool = False) -> dict:
 
     # 2. Chunk --------------------------------------------------------------
     t0 = time.perf_counter()
-    with console.status("[bold]Chunking into fixed token windows…"):
+    with console.status(f"[bold]Chunking ({config.chunking.strategy})…"):
         tokenizer = load_tokenizer(config)
         chunks = chunk_documents(
             documents,
             tokenizer,
             size=config.chunking.chunk_size,
             overlap=config.chunking.chunk_overlap,
+            strategy=config.chunking.strategy,
         )
     timings["chunk_s"] = time.perf_counter() - t0
     chunks_path = index_dir / CHUNKS_NAME
@@ -255,12 +287,15 @@ def build_index(config: Config, force: bool = False) -> dict:
     max_seq = int(model.max_seq_length)
     # The embedder adds 2 special tokens ([CLS], [SEP]); anything beyond
     # max_seq_length is silently cut off, so we record how often that happens.
-    truncated = sum(1 for c in chunks if c.n_tokens + 2 > max_seq)
+    longer = sum(1 for c in chunks if c.n_tokens + 2 > max_seq)
+    truncated = longer if config.embedding.long_text == "truncate" else 0
     if truncated:
         console.print(
             f"  [yellow]![/] {config.embedding.model} reads at most {max_seq} tokens (incl. 2 special); "
             f"{truncated:,} of {len(chunks):,} chunks are longer, so their ends are not embedded"
         )
+    elif longer:
+        console.print(f"  • {longer:,} chunks exceed {max_seq} tokens: embedded in windows, then averaged")
     vectors = embed(config, [c.text for c in chunks], show_progress=True)
     timings["embed_s"] = time.perf_counter() - t0
     console.print(f"  [green]✓[/] {len(chunks):,} embeddings ({vectors.shape[1]}-d) in {timings['embed_s']:.0f}s")
@@ -295,6 +330,8 @@ def build_index(config: Config, force: bool = False) -> dict:
                         "url": c.url,
                         "chunk_index": c.chunk_index,
                         "n_tokens": c.n_tokens,
+                        "heading": c.heading,
+                        "anchor": c.anchor,
                     }
                     for c in part
                 ],
@@ -312,6 +349,7 @@ def build_index(config: Config, force: bool = False) -> dict:
             "chunks": len(lib_chunks),
             "archive_sha256": (read_manifest(config, source) or {}).get("archive_sha256"),
         }
+    text_counts = Counter(c.text for c in chunks)
     token_counts = np.array([c.n_tokens for c in chunks])
     manifest = {
         "experiment": config.experiment,
@@ -326,6 +364,7 @@ def build_index(config: Config, force: bool = False) -> dict:
                 "chunk_overlap": config.chunking.chunk_overlap,
             },
             "embedding_model": config.embedding.model,
+            "embedding_long_text": config.embedding.long_text,
             "embedding_dim": int(vectors.shape[1]),
             "embedding_max_seq_length": max_seq,
             "device": device,
@@ -339,6 +378,7 @@ def build_index(config: Config, force: bool = False) -> dict:
             "characters": stats.characters,
             "chunks": len(chunks),
             "chunks_truncated_by_embedder": truncated,
+            "chunks_duplicated_text": len(chunks) - sum(1 for n in text_counts.values() if n == 1),
             "tokens_per_chunk_mean": round(float(token_counts.mean()), 1),
             "tokens_per_chunk_median": float(np.median(token_counts)),
         },

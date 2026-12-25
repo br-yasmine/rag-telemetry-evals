@@ -1,4 +1,4 @@
-"""CLI commands for the evaluation set: ``eval``, ``label`` and ``pages``."""
+"""CLI commands for evaluation: ``eval``, ``errors``, ``compare``, ``label`` and ``pages``."""
 
 from __future__ import annotations
 
@@ -10,11 +10,14 @@ from pathlib import Path
 
 from rich import box
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TimeElapsedColumn
 from rich.table import Table
 
+from .compare import compare_pair, latest_run, markdown_table, pick_best
 from .config import PROJECT_ROOT
+from .errors import CAUSES, analyse, cause_counts, errors_path, keep_confirmations, save_report
 from .evaluate import EXPERIMENTS_CSV, run_evaluation, save_run
 from .labels import (
     CATEGORIES,
@@ -27,6 +30,7 @@ from .labels import (
 )
 
 console = Console()
+EXAMPLE_NAME = "eval_questions.example.json"
 PLAN_MIN_QUESTIONS, PLAN_MAX_QUESTIONS = 40, 60
 
 
@@ -107,6 +111,9 @@ def cmd_eval(config, args) -> None:
     else:
         render_run(run, eval_set)
 
+    if eval_set.path.name == EXAMPLE_NAME and not args.no_log:
+        out.print("[yellow]![/] the example set is never logged: its numbers are not results")
+        return
     if args.no_log:
         out.print("[dim]--no-log: nothing written to results/[/]")
         return
@@ -193,6 +200,117 @@ def render_run(run, eval_set) -> None:
 
 def _pct(value) -> str:
     return "—" if value is None else f"{value:.0%}"
+
+
+# ---------------------------------------------------------------------------
+# ragdocs errors
+# ---------------------------------------------------------------------------
+
+def _render_failure(failure: dict, position: str) -> None:
+    evidence = failure["evidence"]
+    rank = failure["first_relevant_rank"]
+    missing = ", ".join(evidence["words_missing_from_page"]) or "none"
+    console.print(f"\n[bold]{position} {failure['id']}[/] {escape(failure['question'])}")
+    console.print(f"  labelled page: {', '.join(failure['relevant'])}")
+    console.print(f"  first found at: {f'#{rank}' if rank else 'not in the top 200'}")
+    for hit in failure["top_hits"]:
+        console.print(
+            f"  {hit['rank']}. {hit['doc_id']} [dim]({hit['boilerplate']:.0%} boilerplate)[/]\n"
+            f"     [dim]{escape(hit['snippet'])}[/]"
+        )
+    console.print(
+        f"  boilerplate hits in top 5: {evidence['boilerplate_hits_in_top_5']} · "
+        f"question words on the page: {evidence['page_word_coverage']:.0%} (missing: {escape(missing)}) · "
+        f"in its best chunk: {evidence['best_chunk_word_coverage']:.0%}"
+    )
+    console.print(f"  suggested: [cyan]{CAUSES[failure['suggested_cause']]}[/]")
+
+
+def cmd_errors(config, args) -> None:
+    from .cli import _ensure_index
+    from .retrieve import Retriever
+
+    eval_set = load_eval_set(_eval_path(args), config)
+    _ensure_index(config)
+    path = errors_path(config)
+    previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    with console.status("Analysing failures…"):
+        report = keep_confirmations(analyse(config, eval_set, Retriever(config)), previous)
+    failures = report["failures"]
+    save = eval_set.path.name != EXAMPLE_NAME and not args.no_log
+    if save:
+        save_report(report, path)
+
+    keys = {"m": "messy_parsing", "v": "vocabulary_mismatch", "s": "answer_split", "w": "wrong_section"}
+    for number, failure in enumerate(failures, start=1):
+        if args.confirm and failure["confirmed_cause"]:
+            continue
+        _render_failure(failure, f"{number}/{len(failures)}")
+        if args.confirm:
+            try:
+                # No default on purpose: pressing Enter must not rubber-stamp the suggestion.
+                failure["confirmed_cause"] = _ask(
+                    "  your verdict: \\[m]essy parsing, \\[v]ocabulary, \\[s]plit answer, \\[w]rong section> ", keys
+                )
+                failure["comment"] = console.input("  comment (optional)> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                console.print("\n[dim]stopped; confirmed causes so far are kept[/]")
+                break
+            if save:
+                save_report(report, path)
+
+    suggested, confirmed = cause_counts(report, "suggested_cause"), cause_counts(report, "confirmed_cause")
+    table = Table(
+        box=box.ROUNDED, title_justify="left",
+        title=f"{len(failures)} of {report['n_answerable']} answerable questions failed "
+              f"(no labelled page in the top {report['fail_k']})",
+    )
+    table.add_column("cause")
+    table.add_column("suggested", justify="right")
+    table.add_column("confirmed", justify="right")
+    for cause, label in CAUSES.items():
+        table.add_row(label, str(suggested[cause]), str(confirmed[cause]))
+    console.print()
+    console.print(table)
+    pending = len(failures) - sum(confirmed.values())
+    if pending and not args.confirm:
+        console.print(f"{pending} cause(s) are only suggestions. Judge them with `ragdocs errors --confirm`.")
+    console.print(f"[dim]saved → {path.relative_to(PROJECT_ROOT)}[/]" if save else "[dim]not saved (example set or --no-log)[/]")
+
+
+# ---------------------------------------------------------------------------
+# ragdocs compare
+# ---------------------------------------------------------------------------
+
+def cmd_compare(config, args) -> None:
+    runs = [latest_run(name) for name in args.experiments]
+    pairs = [None] + [compare_pair(runs[0], run) for run in runs[1:]]
+    if args.markdown:
+        print(markdown_table(runs, pairs))
+        return
+    table = Table(
+        box=box.ROUNDED, title_justify="left",
+        title=f"Compared with {runs[0]['experiment']} · {runs[0]['n_answerable']} answerable questions",
+    )
+    table.add_column("experiment", style="bold")
+    for heading in ("R@5", "R@10", "MRR@10", "nDCG@10", "tokens@5", "ΔR@5", "won/lost", "p"):
+        table.add_column(heading, justify="right")
+    table.add_column("verdict")
+    for run, pair in zip(runs, pairs):
+        numbers = [_fmt(run["overall"][m]) for m in ("recall@5", "recall@10", "mrr@10", "ndcg@10")]
+        change = (
+            [f"{pair['delta']:+.2f}", f"{len(pair['won'])}/{len(pair['lost'])}", f"{pair['p_value']:.2f}", pair["verdict"]]
+            if pair else ["", "", "", "reference"]
+        )
+        table.add_row(run["experiment"], *numbers, f"{run['context_tokens_at_5']:.0f}", *change)
+    console.print(table)
+    for run, pair in zip(runs[1:], pairs[1:]):
+        console.print(f"[dim]{run['experiment']}: won {', '.join(pair['won']) or '—'} · lost {', '.join(pair['lost']) or '—'}[/]")
+    console.print(
+        f"Best by the fixed rule (Recall@5, then MRR@10): [bold]{pick_best(runs)['experiment']}[/]\n"
+        "[dim]won/lost counts questions whose Recall@5 changed; p is an exact sign test, "
+        "and 0.05 or more is called inconclusive.[/]"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -356,6 +474,17 @@ def register(sub, common) -> None:
     p.add_argument("--check", action="store_true", help="only validate the evaluation set")
     p.add_argument("--json", action="store_true", help="print the full run as JSON")
     p.set_defaults(func=cmd_eval)
+
+    p = sub.add_parser("errors", parents=[common], help="explain every retrieval failure and confirm its cause")
+    p.add_argument("--questions", default=None, help="evaluation set (default: data/eval_questions.json)")
+    p.add_argument("--confirm", action="store_true", help="judge each failure's cause yourself, one by one")
+    p.add_argument("--no-log", action="store_true", help="do not write to results/errors/")
+    p.set_defaults(func=cmd_errors)
+
+    p = sub.add_parser("compare", parents=[common], help="compare logged experiments question by question")
+    p.add_argument("experiments", nargs="+", help="experiment names; the first one is the reference")
+    p.add_argument("--markdown", action="store_true", help="print a Markdown table for the README")
+    p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("label", parents=[common], help="write and label evaluation questions interactively")
     p.add_argument("--questions", default=None, help="evaluation set (default: data/eval_questions.json)")

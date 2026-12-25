@@ -1,0 +1,75 @@
+# Phase 3, experiment 2: chunk size.
+# Changed from clean_parsing: chunk_size 254 -> 1024, overlap kept at 32.
+
+experiment: chunk_1024
+description: >-
+  Clean parsing with 1024-token chunks, embedded in full by averaging
+  254-token windows.
+seed: 42
+
+corpus:
+  raw_dir: data/raw
+  sources:
+    - name: pandas
+      version: "3.1"
+      archive_url: https://pandas.pydata.org/pandas-docs/version/3.1/pandas.zip
+      base_url: https://pandas.pydata.org/pandas-docs/version/3.1/
+      # v1 scope: the user guide, the API reference and the getting-started tutorials.
+      include:
+        - "user_guide/*.html"
+        - "reference/**/*.html"
+        - "getting_started/**/*.html"
+      exclude: []
+
+    - name: scikit-learn
+      version: "1.10"
+      archive_url: https://scikit-learn.org/1.10/_downloads/scikit-learn-docs.zip
+      base_url: https://scikit-learn.org/1.10/
+      # v1 scope: user guide (modules/), API reference (modules/generated/, api/),
+      # dataset docs and the user-facing top-level pages. The example gallery
+      # (auto_examples/) is left out of v1 to keep the corpus small.
+      include:
+        - "modules/**/*.html"
+        - "api/*.html"
+        - "datasets/*.html"
+        - "getting_started.html"
+        - "common_pitfalls.html"
+        - "glossary.html"
+        - "faq.html"
+        - "data_transforms.html"
+        - "model_persistence.html"
+        - "metadata_routing.html"
+        - "visualizations.html"
+      exclude: []
+
+parsing:
+  # main_content: only the <article> element, without '#' permalinks.
+  mode: main_content
+
+chunking:
+  strategy: fixed_tokens        # fixed-size windows, ignoring headings and sentences
+  chunk_size: 1024
+  chunk_overlap: 32             # tokens shared by consecutive chunks
+
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 128
+  device: auto                  # auto -> mps on Apple Silicon, else cuda, else cpu
+  cache_dir: data/model_cache
+  # MiniLM reads 254 tokens at a time. Without this, only the start of each chunk
+  # would be embedded and the test would measure truncation, not chunk size.
+  # It has no effect on chunks of 254 tokens or fewer.
+  long_text: mean_windows
+
+index:
+  dir: data/index               # the index is stored in data/index/<experiment>/
+
+retrieval:
+  top_k: 5
+
+generation:
+  model: llama3.2
+  ollama_url: http://localhost:11434
+  temperature: 0.0
+  num_ctx: 8192                 # 5 x 1024-token chunks do not fit in 4096 (answers only)
+  timeout_s: 180

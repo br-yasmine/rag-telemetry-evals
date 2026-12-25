@@ -1,0 +1,73 @@
+# Phase 3, experiment 3: section-aware chunks.
+# Changed from clean_parsing: chunking.strategy only.
+
+experiment: section_aware
+description: >-
+  Clean parsing with chunks that never cross a heading; long sections are
+  cut into 254-token windows. Citations link to the exact section.
+seed: 42
+
+corpus:
+  raw_dir: data/raw
+  sources:
+    - name: pandas
+      version: "3.1"
+      archive_url: https://pandas.pydata.org/pandas-docs/version/3.1/pandas.zip
+      base_url: https://pandas.pydata.org/pandas-docs/version/3.1/
+      # v1 scope: the user guide, the API reference and the getting-started tutorials.
+      include:
+        - "user_guide/*.html"
+        - "reference/**/*.html"
+        - "getting_started/**/*.html"
+      exclude: []
+
+    - name: scikit-learn
+      version: "1.10"
+      archive_url: https://scikit-learn.org/1.10/_downloads/scikit-learn-docs.zip
+      base_url: https://scikit-learn.org/1.10/
+      # v1 scope: user guide (modules/), API reference (modules/generated/, api/),
+      # dataset docs and the user-facing top-level pages. The example gallery
+      # (auto_examples/) is left out of v1 to keep the corpus small.
+      include:
+        - "modules/**/*.html"
+        - "api/*.html"
+        - "datasets/*.html"
+        - "getting_started.html"
+        - "common_pitfalls.html"
+        - "glossary.html"
+        - "faq.html"
+        - "data_transforms.html"
+        - "model_persistence.html"
+        - "metadata_routing.html"
+        - "visualizations.html"
+      exclude: []
+
+parsing:
+  # main_content: only the <article> element, without '#' permalinks.
+  mode: main_content
+
+chunking:
+  strategy: section_aware       # never cross a heading; cut long sections into windows
+  # Tokens, counted with the embedding model's tokenizer. MiniLM reads at most
+  # 256 tokens including [CLS] and [SEP], so 254 is the largest chunk it embeds whole.
+  chunk_size: 254
+  chunk_overlap: 32             # tokens shared by consecutive chunks
+
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 128
+  device: auto                  # auto -> mps on Apple Silicon, else cuda, else cpu
+  cache_dir: data/model_cache
+
+index:
+  dir: data/index               # the index is stored in data/index/<experiment>/
+
+retrieval:
+  top_k: 5
+
+generation:
+  model: llama3.2
+  ollama_url: http://localhost:11434
+  temperature: 0.0
+  num_ctx: 4096
+  timeout_s: 180

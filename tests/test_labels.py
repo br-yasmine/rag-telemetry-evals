@@ -110,7 +110,7 @@ def _run(**overrides) -> RunResult:
         eval_set_sha256="def", git_commit="1234567", git_dirty=False, ks=[5, 10, 20], retrieve_k=20,
         n_questions=2, n_answerable=1, n_unanswerable=1,
         overall={f"{m}@{k}": 0.5 for m in ("recall", "mrr", "ndcg", "precision") for k in (5, 10, 20)},
-        by_library={}, by_category={}, latency_ms={"mean": 30.0, "p95": 40.0}, answers=None, note="test",
+        by_library={}, by_category={}, latency_ms={"mean": 30.0, "p95": 40.0}, context_tokens_at_5=1270.0, answers=None, note="test",
     )
     values.update(overrides)
     return RunResult(**values)

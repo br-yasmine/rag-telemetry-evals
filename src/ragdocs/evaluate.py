@@ -134,6 +134,7 @@ class RunResult:
     by_library: dict[str, dict]
     by_category: dict[str, dict]
     latency_ms: dict[str, float]
+    context_tokens_at_5: float            # mean text in the top 5; larger chunks see more text per hit
     answers: dict | None
     note: str
     questions: list[QuestionResult] = field(default_factory=list)
@@ -202,7 +203,8 @@ def run_evaluation(
             category=question.category,
             relevant=sorted(relevant),
             retrieved=[
-                {"rank": h.rank, "doc_id": h.doc_id, "chunk_id": h.chunk_id, "score": round(h.score, 4)}
+                {"rank": h.rank, "doc_id": h.doc_id, "chunk_id": h.chunk_id, "score": round(h.score, 4),
+                 "n_tokens": h.n_tokens}
                 for h in hits
             ],
             first_relevant_rank=first_relevant_rank(ranked, relevant) if question.answerable else None,
@@ -250,6 +252,9 @@ def run_evaluation(
             "mean": round(statistics.fmean(latencies), 1),
             "p95": round(_percentile(latencies, 95), 1),
         },
+        context_tokens_at_5=round(
+            statistics.fmean(sum(h["n_tokens"] for h in r.retrieved[:5]) for r in results), 1
+        ),
         answers=_answer_summary(results) if with_answers else None,
         note=note,
         questions=results,
@@ -293,7 +298,7 @@ CSV_COLUMNS = [
     "recall@5", "recall@10", "recall@20",
     "mrr@5", "mrr@10", "mrr@20",
     "ndcg@5", "ndcg@10", "ndcg@20",
-    "precision@5",
+    "precision@5", "context_tokens@5",
     "retrieval_ms_mean", "retrieval_ms_p95",
     "refusal_rate_unanswerable", "false_refusal_rate", "cited_rate_answerable", "generation_s_mean",
 ]
@@ -312,6 +317,7 @@ def csv_row(run: RunResult) -> dict:
         "eval_set_sha256": run.eval_set_sha256,
         "n_answerable": run.n_answerable,
         "n_unanswerable": run.n_unanswerable,
+        "context_tokens@5": run.context_tokens_at_5,
         "retrieval_ms_mean": run.latency_ms["mean"],
         "retrieval_ms_p95": run.latency_ms["p95"],
     }

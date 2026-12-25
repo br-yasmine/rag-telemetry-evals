@@ -24,8 +24,9 @@ DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "baseline.yaml"
 # 2: keep the page's own whitespace when extracting text (code stays intact).
 PIPELINE_VERSION = 2
 
-PARSING_MODES = {"full_page"}
-CHUNKING_STRATEGIES = {"fixed_tokens"}
+PARSING_MODES = {"full_page", "main_content"}
+CHUNKING_STRATEGIES = {"fixed_tokens", "section_aware"}
+LONG_TEXT_MODES = {"truncate", "mean_windows"}
 _EXPERIMENT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{1,62}[A-Za-z0-9]")
 
 
@@ -67,6 +68,10 @@ class EmbeddingConfig:
     batch_size: int = 128
     device: str = "auto"
     cache_dir: Path | None = None
+    # What to do with chunks longer than the model can read in one pass:
+    # "truncate" embeds only the beginning (the library default); "mean_windows"
+    # embeds every part and averages, so the whole chunk is represented.
+    long_text: str = "truncate"
 
 
 @dataclass(frozen=True)
@@ -120,6 +125,9 @@ class Config:
             "chunking": asdict(self.chunking),
             "embedding_model": self.embedding.model,
         }
+        # Added only when set, so indexes built before this option stay valid.
+        if self.embedding.long_text != "truncate":
+            relevant["embedding_long_text"] = self.embedding.long_text
         blob = json.dumps(relevant, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
@@ -219,6 +227,10 @@ def _validate(config: Config) -> None:
             f"chunking.strategy {chunking.strategy!r} is not implemented; "
             f"choose one of {sorted(CHUNKING_STRATEGIES)}"
         )
+    if chunking.strategy == "section_aware" and config.parsing.mode != "main_content":
+        raise ConfigError("chunking.strategy 'section_aware' needs parsing.mode 'main_content'")
+    if config.embedding.long_text not in LONG_TEXT_MODES:
+        raise ConfigError(f"embedding.long_text must be one of {sorted(LONG_TEXT_MODES)}")
     if chunking.chunk_size <= 0:
         raise ConfigError("chunking.chunk_size must be positive")
     if not 0 <= chunking.chunk_overlap < chunking.chunk_size:

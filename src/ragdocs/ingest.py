@@ -1,5 +1,6 @@
 """Parse HTML documentation pages and split them into fixed-size token chunks.
 
+Two parsing modes and two chunking strategies are available; the config picks.
 The baseline is deliberately plain:
 
 * **Parsing** (``full_page``) keeps all visible text in ``<body>``, including the
@@ -9,6 +10,13 @@ The baseline is deliberately plain:
   tokens with ``chunk_overlap`` tokens of overlap, ignoring headings and
   sentence boundaries. Tokens are counted with the embedding model's own
   tokenizer, so "256 tokens" means exactly what the embedder sees.
+
+Phase 3 adds one alternative to each:
+
+* ``main_content`` keeps only the page's ``<article>`` element, without the
+  ``#`` permalinks: no sidebars, navigation or footer.
+* ``section_aware`` never lets a chunk cross a heading. Sections longer than
+  ``chunk_size`` are cut with the same token windows as ``fixed_tokens``.
 
 Each chunk keeps its page title and its versioned online URL, so an answer can
 cite the documentation page it came from.
@@ -34,6 +42,16 @@ _TITLE_SUFFIX_RE = re.compile(r"\s+[—–-]\s+(pandas|scikit-learn)\b.*document
 
 
 @dataclass(frozen=True)
+class Section:
+    """A run of page text under one heading: ``Document.text[start:end]``."""
+
+    start: int
+    end: int
+    heading: str
+    anchor: str
+
+
+@dataclass(frozen=True)
 class Document:
     doc_id: str          # "<library>/<relative path>", unique across the corpus
     library: str
@@ -42,6 +60,7 @@ class Document:
     title: str
     url: str             # versioned online URL, used for citations
     text: str
+    sections: tuple[Section, ...] = ()   # filled by the main_content parser
 
 
 @dataclass(frozen=True)
@@ -56,6 +75,8 @@ class Chunk:
     chunk_index: int
     n_tokens: int
     text: str
+    heading: str = ""    # set by section_aware chunking only
+    anchor: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -97,8 +118,78 @@ def extract_full_page_text(soup: BeautifulSoup) -> str:
     return "\n".join(line for line in lines if line)
 
 
+_MARK_RE = re.compile("\x00(\\d+)\x00")
+
+
+def extract_main_content(soup: BeautifulSoup) -> tuple[str, tuple[Section, ...]]:
+    """Text of the page's ``<article>``, plus where each section starts and ends.
+
+    Sphinx wraps every heading and its content in ``<section id="anchor">``. A
+    marker line is put at each section boundary before extracting the text, then
+    removed again, so sections are exact slices of the returned text.
+    """
+    article = soup.select_one("article.bd-article") or soup.find("article")
+    if article is None:
+        raise ValueError("page has no <article> element")
+    for tag in article.find_all(INVISIBLE_TAGS):
+        tag.decompose()
+    for link in article.select("a.headerlink"):
+        link.decompose()
+
+    names: list[tuple[str, str]] = [("", "")]        # 0 = text outside any section
+    elements = article.find_all("section")
+    numbers = {}
+    for element in elements:
+        heading = element.find(re.compile(r"^h[1-6]$"), recursive=False)
+        numbers[id(element)] = len(names)
+        names.append((" ".join(heading.get_text().split()) if heading else "", element.get("id") or ""))
+    for element in elements:
+        parent = element.find_parent("section")
+        element.insert(0, f"\n\x00{numbers[id(element)]}\x00\n")
+        # After a nested section closes, the text belongs to its parent again.
+        element.append(f"\n\x00{numbers.get(id(parent), 0)}\x00\n")
+
+    parts: list[str] = []
+    sections: list[Section] = []
+    position = current = start = 0
+
+    def close(end: int) -> None:
+        if end > start:
+            sections.append(Section(start, end, *names[current]))
+
+    for line in article.get_text().splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        marker = _MARK_RE.fullmatch(line)
+        if marker:
+            close(position)
+            current, start = int(marker.group(1)), position
+            continue
+        parts.append(line)
+        position += len(line) + 1                    # + the joining newline
+    close(position)
+    text = "\n".join(parts)
+    if sections:                                     # no newline after the last line
+        last = sections[-1]
+        sections[-1] = Section(last.start, len(text), last.heading, last.anchor)
+    return text, tuple(sections)
+
+
+def parse_document(raw_html: str, *, mode: str) -> tuple[str, str, tuple[Section, ...]]:
+    """Return ``(title, text, sections)``; sections are empty for ``full_page``."""
+    if mode != "main_content":
+        return (*parse_page(raw_html, mode=mode), ())
+    soup = BeautifulSoup(raw_html, "lxml")
+    title_tag = soup.find("title")
+    title = clean_title(title_tag.get_text()) if title_tag else ""
+    return (title, *extract_main_content(soup))
+
+
 def parse_page(raw_html: str, *, mode: str) -> tuple[str, str]:
     """Return ``(title, text)`` for one HTML page."""
+    if mode == "main_content":
+        return parse_document(raw_html, mode=mode)[:2]
     soup = BeautifulSoup(raw_html, "lxml")
     title_tag = soup.find("title")
     title = clean_title(title_tag.get_text()) if title_tag else ""
@@ -129,7 +220,7 @@ def iter_documents(config: Config, stats: IngestStats | None = None) -> Iterator
             if is_redirect_stub(raw):
                 stats.redirects_skipped += 1
                 continue
-            title, text = parse_page(raw, mode=config.parsing.mode)
+            title, text, sections = parse_document(raw, mode=config.parsing.mode)
             if not text:
                 stats.empty_skipped += 1
                 continue
@@ -144,6 +235,7 @@ def iter_documents(config: Config, stats: IngestStats | None = None) -> Iterator
                 title=title or Path(relative).stem,
                 url=page_url(source, relative),
                 text=text,
+                sections=sections,
             )
 
 
@@ -193,6 +285,31 @@ def split_by_offsets(
     return pieces
 
 
+def split_by_sections(
+    text: str,
+    offsets: list[tuple[int, int]],
+    sections: tuple[Section, ...],
+    size: int,
+    overlap: int,
+) -> list[tuple[str, int, str, str]]:
+    """Like ``split_by_offsets``, but no chunk crosses a section boundary.
+
+    Returns ``(chunk_text, n_tokens, heading, anchor)``. Overlap applies only
+    between pieces of the same long section.
+    """
+    pieces = []
+    token = 0
+    for section in sections:
+        while token < len(offsets) and offsets[token][0] < section.start:
+            token += 1
+        first = token
+        while token < len(offsets) and offsets[token][0] < section.end:
+            token += 1
+        for piece, n_tokens in split_by_offsets(text, offsets[first:token], size, overlap):
+            pieces.append((piece, n_tokens, section.heading, section.anchor))
+    return pieces
+
+
 def load_tokenizer(config: Config):
     """The embedding model's fast tokenizer (offsets need a *fast* tokenizer)."""
     from transformers import AutoTokenizer
@@ -216,6 +333,7 @@ def chunk_documents(
     size: int,
     overlap: int,
     batch_size: int = 64,
+    strategy: str = "fixed_tokens",
 ) -> list[Chunk]:
     chunks: list[Chunk] = []
     for batch_start in range(0, len(documents), batch_size):
@@ -228,7 +346,11 @@ def chunk_documents(
             return_token_type_ids=False,
         )
         for doc, offsets in zip(batch, encoded["offset_mapping"]):
-            for index, (text, n_tokens) in enumerate(split_by_offsets(doc.text, offsets, size, overlap)):
+            if strategy == "section_aware":
+                pieces = split_by_sections(doc.text, offsets, doc.sections, size, overlap)
+            else:
+                pieces = [(*piece, "", "") for piece in split_by_offsets(doc.text, offsets, size, overlap)]
+            for index, (text, n_tokens, heading, anchor) in enumerate(pieces):
                 chunks.append(
                     Chunk(
                         chunk_id=f"{doc.doc_id}#{index:04d}",
@@ -237,10 +359,13 @@ def chunk_documents(
                         version=doc.version,
                         path=doc.path,
                         title=doc.title,
-                        url=doc.url,
+                        # With a known section, cite the exact heading.
+                        url=f"{doc.url}#{anchor}" if anchor else doc.url,
                         chunk_index=index,
                         n_tokens=n_tokens,
                         text=text,
+                        heading=heading,
+                        anchor=anchor,
                     )
                 )
     return chunks

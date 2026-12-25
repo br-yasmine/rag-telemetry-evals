@@ -4,7 +4,7 @@
 
 A local retrieval-augmented question-answering system over the official pandas and scikit-learn docs. The goal isn't just that it works. It's built to be **measured, diagnosed and improved one change at a time**, with every number coming from a real, reproducible run.
 
-> **Status: Week 2 of 6 in progress.** The plain baseline answers with citations (Week 1), and the evaluation tooling (`ragdocs eval`: Recall@k, MRR and nDCG at 5/10/20) is built and tested. The hand-written question set is being written, so there are **no quality metrics yet**. See the [roadmap](#roadmap).
+> **Status: Week 3 of 6 in progress.** The baseline (Week 1), the evaluation tooling (Week 2) and all Week 3 experiments are built and tested. The hand-written question set is still to come, so there are **no quality metrics yet**. See the [roadmap](#roadmap).
 
 ---
 
@@ -14,15 +14,15 @@ A local retrieval-augmented question-answering system over the official pandas a
 $ ragdocs ask "How do I read a CSV file with a semicolon separator?"
 
 ╭─ How do I read a CSV file with a semicolon separator? ─────────────────────────────╮
-│  To read a CSV file with a semicolon separator, you would use the sep parameter in │
-│  the read_csv function, specifying ';' as the value [2].                           │
+│  To read a CSV file with a semicolon separator, you can use the read_csv()         │
+│  function with the sep parameter set to ';' [5]. …                                 │
 ╰────────────────────────────────────────────────────────────────────────────────────╯
-  #  cited  score  source                               link
-  1    ·    0.546  pandas 3.1 · IO tools (text, CSV, …)  …/pandas-docs/version/3.1/user_guide/io.html
-  2    ●    0.510  pandas 3.1 · Input/output             …/pandas-docs/version/3.1/reference/io.html
-  3    ·    0.492  pandas 3.1 · IO tools (text, CSV, …)  …/pandas-docs/version/3.1/user_guide/io.html
+  #  cited  score  source                                link
+  1    ·    0.666  pandas 3.1 · IO tools (text, CSV, …)  …/3.1/user_guide/io.html
+  2    ·    0.593  pandas 3.1 · pandas.errors.ParserWarning  …/api/pandas.errors.ParserWarning.html
   …
-retrieval 22 ms · generation 1.0 s · llama3.2 · experiment 'baseline'
+  5    ●    0.583  pandas 3.1 · pandas.read_csv          …/api/pandas.read_csv.html
+retrieval 21 ms · generation 4.5 s · llama3.2 · experiment 'baseline'
 ```
 
 `●` marks the sources the answer actually cited. When the docs don't cover a question, the assistant is instructed to refuse instead of guessing:
@@ -55,7 +55,7 @@ flowchart LR
         D --> E[(ChromaDB<br/>cosine)]
     end
     subgraph Querying["Querying · every question (ragdocs ask)"]
-        Q[Question] --> R[Retrieve<br/>dense top-5]
+        Q[Question] --> R[Retrieve<br/>exact dense top-5]
         R --> G[Generate<br/>Llama 3.2 via Ollama]
         G --> O[Answer +<br/>numbered citations]
     end
@@ -89,6 +89,8 @@ ragdocs ask "How do I fill missing values in a DataFrame?"
 | `ragdocs search "…"` | retrieval only, no LLM, to inspect what the retriever finds |
 | `ragdocs info` | what the current index contains and how it was built |
 | `ragdocs eval` | Recall@k, MRR, nDCG at 5/10/20 on the evaluation set, logged to `results/` (`--answers`, `--check`) |
+| `ragdocs errors` | evidence and a suggested cause for every retrieval failure (`--confirm` to judge them) |
+| `ragdocs compare a b …` | compare logged experiments question by question (`--markdown` for a table) |
 | `ragdocs label` | write and label evaluation questions interactively |
 | `ragdocs pages "…"` | find a doc page's label by its title |
 | `ragdocs download` | fetch the pinned HTML docs (same as `python scripts/download_docs.py`) |
@@ -131,8 +133,12 @@ Each run appends one row to [`results/experiments.csv`](results/) (git commit, c
 | Experiment | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | Notes |
 |---|---|---|---|---|---|
 | baseline | — | — | — | — | pending the question set |
+| clean_parsing | — | — | — | — | baseline + article text only |
+| chunk_512 | — | — | — | — | clean_parsing + 512-token chunks |
+| chunk_1024 | — | — | — | — | clean_parsing + 1024-token chunks |
+| section_aware | — | — | — | — | clean_parsing + chunks that follow headings |
 
-Measured so far (indexing, M3 Pro): parsing 30 s, chunking 10 s, embedding 97 s on MPS, storing 31 s, so **2.8 min** for the full build. Retrieval takes about 20 to 70 ms per question and generation about 1 to 9 s.
+Measured so far (indexing, M3 Pro): parsing 30 s, chunking 10 s, embedding 97 s on MPS, storing 31 s, so **2.8 min** for the full build. Retrieval takes about 10 to 25 ms per question and generation about 1 to 9 s.
 
 ## Roadmap
 
@@ -140,7 +146,7 @@ Following the six-week plan; the weeks set the order, not fixed dates.
 
 - [x] **Week 1 · Phase 0: scope and plain baseline.** Download script, config-driven pipeline, one-command cited answers. See [`docs/week-01.md`](docs/week-01.md).
 - [ ] **Week 2 · Phase 1: evaluation set.** `evaluate.py` with Recall@k, MRR and nDCG at 5/10/20, one row per run in `results/experiments.csv` ✅; labelling and validation tools ✅; 40 to 60 hand-written questions and the first baseline numbers ⏳. See [`docs/week-02.md`](docs/week-02.md).
-- [ ] **Week 3 · Phase 2 and start of Phase 3: error analysis**, cleaner parsing, chunk-size experiments.
+- [ ] **Week 3 · Phase 2 and start of Phase 3.** Error-analysis tool ✅; clean parsing, chunk-size and section-aware experiments built ✅; measured results and named failure causes ⏳ (need the question set). See [`docs/week-03.md`](docs/week-03.md).
 - [ ] **Week 4 · Phase 3: BM25 hybrid** with reciprocal rank fusion, and a cross-encoder reranker.
 - [ ] **Week 5 · Phase 4: automatic citation checking**, a measured refusal rate, latency.
 - [ ] **Week 6 · Phase 5: interface**, a GIF, this README with real numbers.
@@ -148,21 +154,23 @@ Following the six-week plan; the weeks set the order, not fixed dates.
 ## Repository layout
 
 ```
-configs/baseline.yaml      every experiment is a config, not a code edit
+configs/                   one file per experiment: baseline, clean_parsing, chunk_512, chunk_1024, section_aware
 scripts/download_docs.py   fetch the pinned HTML docs (raw docs are never committed)
 src/ragdocs/
   config.py                typed, validated YAML config and the index fingerprint
   download.py              versioned download, SHA-256 manifest, zip-slip-safe extraction
   ingest.py                parse HTML and chunk into fixed token windows
   index.py                 embed and store in ChromaDB, write the build manifest
-  retrieve.py              dense retrieval (BM25 and rerank come later)
+  retrieve.py              exact dense retrieval (BM25 and rerank come later)
   generate.py              prompt, Llama 3.2 via Ollama, citation parsing
   labels.py                evaluation set: page labels from URLs, validation against the corpus
   evaluate.py              Recall@k, MRR, nDCG, Precision; run logging
+  errors.py                evidence and suggested cause for each failure
+  compare.py               question-by-question comparison with a sign test
   cli.py, eval_cli.py      the `ragdocs` command
 data/eval_questions.json   the hand-written evaluation set (example format: eval_questions.example.json)
 results/experiments.csv    one row per evaluation run; per-question details in results/runs/
-tests/                     65 tests: chunking, parsing, labels, metrics, config, citations (no models needed)
+tests/                     85 tests: chunking, parsing, search, labels, errors, metrics, config, citations (no models needed)
 docs/                      week-by-week logs and the evaluation guide
 archive/pdf-prototype/     the earlier prototype over RAG-evaluation papers (superseded)
 ```
@@ -174,7 +182,7 @@ Run the tests with `make test` (or `pytest`). They need neither the docs nor Oll
 These are known trade-offs, stated up front:
 
 - **The baseline is deliberately plain.** Pages are indexed with their navigation sidebars and footers; on this corpus that's about 61 to 70% of the text (measured in Week 1). Cleaning it up is a Phase 3 experiment that needs a "before" number first.
-- **Citations are page-level.** Fixed-size chunks don't follow headings yet, so a citation points to a page, not a section.
+- **Baseline citations are page-level.** Its chunks don't follow headings. The `section_aware` experiment links to the exact section.
 - **Citations are parsed but not yet verified.** The answer's `[n]` markers are matched to sources, but checking that a source really supports the claim is Week 5. A small 3B model can still misstate details or make up example output.
 - **The evaluation set is self-built and modest in size** (40 to 60 questions), so metrics are indicative, not definitive.
 - **The corpus is small**: two libraries, the example gallery excluded. Results may not carry over to larger or messier doc sets.
