@@ -33,6 +33,8 @@
 
 ## A finding from the smoke test (not a metric)
 
+> **Correction (Week 3):** the 58% duplicate share is right, but the conclusion below is not. The navigation chunks did not out-rank the right page: `DataFrame.dropna` scores 0.71 against their 0.50. ChromaDB's approximate search never reached it. Search is now exact; see [`week-03.md`](week-03.md).
+
 The pipeline was smoke-tested on a 5-question **example** set (`data/eval_questions.example.json`, clearly marked, not logged). The numbers from 5 questions mean nothing, but checking *why* two of the three answerable questions found no relevant page in the top 20 showed something real:
 
 - For "drop rows with missing values", the top 8 hits were 8 different pandas API pages with **identical scores** (0.5041). They're the same chunk: the navigation sidebar shared by every `DataFrame` page.

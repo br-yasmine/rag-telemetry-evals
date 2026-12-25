@@ -45,6 +45,8 @@
 
 ## First observations (anecdotal, not metrics)
 
+> **Correction (Week 3):** these answers came from ChromaDB's approximate search, which was later found to miss most of the true best matches on this index (see [`week-03.md`](week-03.md)). The table is kept as a record of what was seen; retrieval problems in it may be the search bug rather than parsing or chunking.
+
 Six questions were run by hand to check that the pipeline works end to end. **These aren't an evaluation.** The question set is too small and not fixed in advance, so no conclusion about quality should be drawn until Week 2. They're recorded as leads for the Week 3 error analysis.
 
 | Question | What happened |
