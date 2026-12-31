@@ -46,7 +46,7 @@ eval-answers:    ## metrics + refusal/citation rates (runs the LLM, a few minute
 errors:          ## explain each retrieval failure and confirm its cause
 	$(PYTHON) -m ragdocs errors --confirm -c $(CONFIG)
 
-compare:         ## compare the logged Phase 3 experiments with the baseline
+compare:         ## compare the logged experiments with the baseline
 	$(PYTHON) -m ragdocs compare baseline clean_parsing chunk_512 chunk_1024 section_aware
 
 test:            ## run the unit tests

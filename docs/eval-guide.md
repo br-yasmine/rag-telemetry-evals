@@ -31,7 +31,7 @@ You can also edit `data/eval_questions.json` by hand. `data/eval_questions.examp
 
 ## A good mix
 
-There's no quota, but a varied set makes the error analysis in Week 3 much more useful:
+There's no quota, but a varied set makes the error analysis much more useful:
 
 | Mix | Suggestion |
 |---|---|
@@ -70,4 +70,4 @@ There's no quota, but a varied set makes the error analysis in Week 3 much more 
 - **Recall@k**: the share of a question's labelled pages that appear in the top k. **MRR@k**: 1 / rank of the first relevant chunk. **nDCG@k**: rewards relevant pages near the top. Each is reported at k = 5, 10 and 20, averaged over answerable questions.
 - If several chunks of one labelled page are retrieved, Recall and nDCG count that page **once**, so duplicates can't inflate the score. Precision@k counts chunks, and with one relevant page it's capped well below 1.
 - Unanswerable questions are excluded from the retrieval metrics. `ragdocs eval --answers` runs the LLM too and reports how often it refuses them (should be high) and how often it wrongly refuses answerable ones (should be low).
-- Headings are recorded but not yet scored: chunks don't carry headings until section-aware chunking (Week 3).
+- Headings are recorded but not yet scored: chunks don't carry headings until section-aware chunking.

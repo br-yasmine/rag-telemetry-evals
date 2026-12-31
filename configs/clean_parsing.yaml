@@ -1,4 +1,4 @@
-# Phase 3, experiment 1: cleaner parsing.
+# Experiment 1: cleaner parsing.
 # Changed from baseline: parsing.mode only.
 
 experiment: clean_parsing

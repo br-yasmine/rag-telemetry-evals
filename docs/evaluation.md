@@ -1,4 +1,4 @@
-# Week 2: Phase 1, a trustworthy evaluation set
+# A trustworthy evaluation set
 
 **Goal (from the plan):** one command prints your baseline metrics.
 **Status:** the evaluation tooling is done and tested. **What's left is the question set itself (40 to 60 questions), which you write by hand**, as the plan requires. Then `ragdocs eval` prints the baseline.
@@ -14,7 +14,7 @@
 
 ## What was built
 
-- **`ragdocs eval`** retrieves the top 20 for every question and prints Recall, MRR, nDCG and Precision at 5/10/20, a breakdown by library and category, the questions with no relevant page in the top 5 (the input for Week 3's error analysis) and retrieval latency. Each run appends **one row** to `results/experiments.csv` with the git commit (and whether the working tree had uncommitted changes), the config fingerprint and the **SHA-256 of the question set**, so any edit to the set is visible in the history. Full per-question rankings go to `results/runs/`.
+- **`ragdocs eval`** retrieves the top 20 for every question and prints Recall, MRR, nDCG and Precision at 5/10/20, a breakdown by library and category, the questions with no relevant page in the top 5 (the input for the error analysis) and retrieval latency. Each run appends **one row** to `results/experiments.csv` with the git commit (and whether the working tree had uncommitted changes), the config fingerprint and the **SHA-256 of the question set**, so any edit to the set is visible in the history. Full per-question rankings go to `results/runs/`.
 - **`ragdocs eval --answers`** also runs Llama 3.2 on every question: refusal rate on unanswerable questions, false-refusal rate on answerable ones, how often answers cite, how often they cite a labelled page, and generation time.
 - **`ragdocs eval --check`** validates the set and reports **every** problem at once: unknown pages (with "did you mean" suggestions), duplicate ids or questions, answerable questions without a page, unanswerable ones with a page. Labels pointing to Sphinx redirect stubs are followed to the real page. A label that silently matched nothing would score as a miss forever, so this check matters.
 - **`ragdocs label`** is an interactive writer: paste a URL or search titles, and each question is saved as soon as it's complete.
@@ -33,14 +33,14 @@
 
 ## A finding from the smoke test (not a metric)
 
-> **Correction (Week 3):** the 58% duplicate share is right, but the conclusion below is not. The navigation chunks did not out-rank the right page: `DataFrame.dropna` scores 0.71 against their 0.50. ChromaDB's approximate search never reached it. Search is now exact; see [`week-03.md`](week-03.md).
+> **Later correction:** the 58% duplicate share is right, but the conclusion below is not. The navigation chunks did not out-rank the right page: `DataFrame.dropna` scores 0.71 against their 0.50. ChromaDB's approximate search never reached it. Search is now exact; see [`experiments.md`](experiments.md).
 
 The pipeline was smoke-tested on a 5-question **example** set (`data/eval_questions.example.json`, clearly marked, not logged). The numbers from 5 questions mean nothing, but checking *why* two of the three answerable questions found no relevant page in the top 20 showed something real:
 
 - For "drop rows with missing values", the top 8 hits were 8 different pandas API pages with **identical scores** (0.5041). They're the same chunk: the navigation sidebar shared by every `DataFrame` page.
 - Across the whole index, **58% of the 38,247 chunks are exact copies of a chunk on another page**; the page-header and navigation chunk alone appears 624 times.
 
-So the full-page boilerplate measured in Week 1 doesn't just waste space: identical navigation chunks crowd real content out of the top k. This is a lead for Week 3's error analysis and the "cleaner parsing" experiment. It's deliberately **not** fixed yet: the baseline has to be measured on your real question set first.
+So the full-page boilerplate measured for the baseline doesn't just waste space: identical navigation chunks crowd real content out of the top k. This is a lead for the error analysis and the "cleaner parsing" experiment. It's deliberately **not** fixed yet: the baseline has to be measured on your real question set first.
 
 ## Next steps
 

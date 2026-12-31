@@ -1,8 +1,8 @@
 """Retrieve the chunks most similar to a question.
 
-Phase 0 uses dense retrieval only: embed the question with the same model as
+Retrieval is dense only for now: embed the question with the same model as
 the chunks and take the ``top_k`` nearest neighbours by exact cosine similarity.
-BM25, hybrid fusion and reranking are Phase 3 additions that will slot in here.
+BM25, hybrid fusion and reranking are planned additions that will slot in here.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# Phase 0 baseline: deliberately plain.
+# Baseline: deliberately plain.
 #
 # Every later experiment is a copy of this file with ONE thing changed, so the
 # before/after numbers isolate the effect of that one change.
@@ -46,7 +46,7 @@ corpus:
 
 parsing:
   # full_page: all visible text in <body>, sidebars and footers included.
-  # Cleaner parsing (main content only) is a Phase 3 experiment.
+  # Cleaner parsing (main content only) is a separate experiment.
   mode: full_page
 
 chunking:

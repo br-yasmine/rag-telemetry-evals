@@ -173,7 +173,7 @@ def render_run(run, eval_set) -> None:
     if misses:
         miss_table = Table(
             box=box.SIMPLE_HEAD, show_edge=False, title_justify="left",
-            title=f"{len(misses)} question(s) with no relevant page in the top {first_k} (input for Week 3 error analysis)",
+            title=f"{len(misses)} question(s) with no relevant page in the top {first_k} (input for the error analysis)",
         )
         miss_table.add_column("id")
         miss_table.add_column("first hit", justify="right")

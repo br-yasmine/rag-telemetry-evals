@@ -1,11 +1,11 @@
-# Week 3: Phase 2 error analysis, start of Phase 3
+# Error analysis, parsing and chunking experiments
 
 **Goal (from the plan):** name the top one or two causes of retrieval failure, and log the first improvements.
-**Status:** all code and all five indexes are built and tested. **No results yet**: they need the hand-written question set from Week 2. No number on this page is a quality metric.
+**Status:** all code and all five indexes are built and tested. **No results yet**: they need the hand-written question set. No number on this page is a quality metric.
 
 ## The bug that mattered most
 
-The search was not returning the best matches, and had not been since Week 1.
+The search was not returning the best matches, and had not been since the first version.
 
 ChromaDB answers queries with an *approximate* index (HNSW). In the baseline, 58% of chunks are exact copies, mostly of the navigation menu. Such copies can fill each other's neighbour lists, leaving the search stuck among them. Compared with exact search on 7 questions, **it returned 8 of the 35 true top-5 chunks**. For "StandardScaler with_mean" it missed the `StandardScaler` page completely.
 
@@ -13,7 +13,7 @@ It surfaced because the error analysis searches 200 deep, and two questions that
 
 **Fix:** ChromaDB still stores the vectors, but the search compares the question with every one of them. It now returns 35 of 35, in about 10 to 25 ms per question.
 
-**Why it could not wait:** clean parsing removes the duplicates. With the bug in place, that experiment would have been credited for repairing the index rather than for better text. No baseline had been logged, so no result had to be withdrawn. The notes for Weeks 1 and 2 carry corrections.
+**Why it could not wait:** clean parsing removes the duplicates. With the bug in place, that experiment would have been credited for repairing the index rather than for better text. No baseline had been logged, so no result had to be withdrawn. The [baseline](baseline.md) and [evaluation](evaluation.md) notes carry corrections.
 
 ## Experiments
 

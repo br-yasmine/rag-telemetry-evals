@@ -4,7 +4,7 @@
 
 A local retrieval-augmented question-answering system over the official pandas and scikit-learn docs. The goal isn't just that it works. It's built to be **measured, diagnosed and improved one change at a time**, with every number coming from a real, reproducible run.
 
-> **Status: Week 3 of 6 in progress.** The baseline (Week 1), the evaluation tooling (Week 2) and all Week 3 experiments are built and tested. The hand-written question set is still to come, so there are **no quality metrics yet**. See the [roadmap](#roadmap).
+> **Status: in progress.** The baseline, the evaluation tooling and the first parsing and chunking experiments are built and tested. The hand-written question set is still to come, so there are **no quality metrics yet**. See the [roadmap](#roadmap).
 
 ---
 
@@ -39,7 +39,7 @@ $ ragdocs ask "How do I deploy a Django app to AWS?"
 
 I look up the same things in the pandas and scikit-learn docs again and again, so I'm building an assistant that answers from them with citations. The real point is the engineering discipline around it:
 
-- **A real evaluation, not a demo.** Recall@k, MRR and nDCG on a fixed, hand-written question set (from Week 2), with before-and-after numbers for every change.
+- **A real evaluation, not a demo.** Recall@k, MRR and nDCG on a fixed, hand-written question set, with before-and-after numbers for every change.
 - **A genuine retrieval problem.** The docs mix prose, code and exact identifiers like `fit_transform`, which pure semantic search handles poorly. That's why hybrid search is planned. It has to earn its place in the numbers.
 - **Honest reporting.** Changes that don't help get reported too.
 - **Fully local and free.** Ollama, ChromaDB and sentence-transformers on a MacBook (M3 Pro). No paid APIs, by design.
@@ -62,7 +62,7 @@ flowchart LR
     E -.-> R
 ```
 
-Reranking (cross-encoder) and BM25 hybrid retrieval slot in between *Retrieve* and *Generate* in Week 4.
+Reranking (cross-encoder) and BM25 hybrid retrieval are planned next, between *Retrieve* and *Generate*.
 
 ## Quick start
 
@@ -142,14 +142,12 @@ Measured so far (indexing, M3 Pro): parsing 30 s, chunking 10 s, embedding 97 s 
 
 ## Roadmap
 
-Following the six-week plan; the weeks set the order, not fixed dates.
-
-- [x] **Week 1 · Phase 0: scope and plain baseline.** Download script, config-driven pipeline, one-command cited answers. See [`docs/week-01.md`](docs/week-01.md).
-- [ ] **Week 2 · Phase 1: evaluation set.** `evaluate.py` with Recall@k, MRR and nDCG at 5/10/20, one row per run in `results/experiments.csv` ✅; labelling and validation tools ✅; 40 to 60 hand-written questions and the first baseline numbers ⏳. See [`docs/week-02.md`](docs/week-02.md).
-- [ ] **Week 3 · Phase 2 and start of Phase 3.** Error-analysis tool ✅; clean parsing, chunk-size and section-aware experiments built ✅; measured results and named failure causes ⏳ (need the question set). See [`docs/week-03.md`](docs/week-03.md).
-- [ ] **Week 4 · Phase 3: BM25 hybrid** with reciprocal rank fusion, and a cross-encoder reranker.
-- [ ] **Week 5 · Phase 4: automatic citation checking**, a measured refusal rate, latency.
-- [ ] **Week 6 · Phase 5: interface**, a GIF, this README with real numbers.
+- [x] **Plain baseline.** Download script, config-driven pipeline, one-command cited answers. See [`docs/baseline.md`](docs/baseline.md).
+- [ ] **Evaluation set.** `evaluate.py` with Recall@k, MRR and nDCG at 5/10/20, one row per run in `results/experiments.csv` ✅; labelling and validation tools ✅; 40 to 60 hand-written questions and the first baseline numbers ⏳. See [`docs/evaluation.md`](docs/evaluation.md).
+- [ ] **Error analysis, parsing and chunking.** Error-analysis tool ✅; clean parsing, chunk-size and section-aware experiments built ✅; measured results and named failure causes ⏳ (need the question set). See [`docs/experiments.md`](docs/experiments.md).
+- [ ] **BM25 hybrid retrieval** with reciprocal rank fusion, and a cross-encoder reranker.
+- [ ] **Automatic citation checking**, a measured refusal rate, latency.
+- [ ] **Interface**, a GIF, this README with real numbers.
 
 ## Repository layout
 
@@ -171,7 +169,7 @@ src/ragdocs/
 data/eval_questions.json   the hand-written evaluation set (example format: eval_questions.example.json)
 results/experiments.csv    one row per evaluation run; per-question details in results/runs/
 tests/                     85 tests: chunking, parsing, search, labels, errors, metrics, config, citations (no models needed)
-docs/                      week-by-week logs and the evaluation guide
+docs/                      notes on the baseline, evaluation and experiments, and the evaluation guide
 archive/pdf-prototype/     the earlier prototype over RAG-evaluation papers (superseded)
 ```
 
@@ -181,9 +179,9 @@ Run the tests with `make test` (or `pytest`). They need neither the docs nor Oll
 
 These are known trade-offs, stated up front:
 
-- **The baseline is deliberately plain.** Pages are indexed with their navigation sidebars and footers; on this corpus that's about 61 to 70% of the text (measured in Week 1). Cleaning it up is a Phase 3 experiment that needs a "before" number first.
+- **The baseline is deliberately plain.** Pages are indexed with their navigation sidebars and footers; on this corpus that's about 61 to 70% of the text. Cleaning it up is a separate experiment (`clean_parsing`) that needs a "before" number first.
 - **Baseline citations are page-level.** Its chunks don't follow headings. The `section_aware` experiment links to the exact section.
-- **Citations are parsed but not yet verified.** The answer's `[n]` markers are matched to sources, but checking that a source really supports the claim is Week 5. A small 3B model can still misstate details or make up example output.
+- **Citations are parsed but not yet verified.** The answer's `[n]` markers are matched to sources, but checking that a source really supports the claim is still to come. A small 3B model can still misstate details or make up example output.
 - **The evaluation set is self-built and modest in size** (40 to 60 questions), so metrics are indicative, not definitive.
 - **The corpus is small**: two libraries, the example gallery excluded. Results may not carry over to larger or messier doc sets.
 - **No conversation memory**: each question is answered on its own.

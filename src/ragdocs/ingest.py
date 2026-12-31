@@ -5,13 +5,13 @@ The baseline is deliberately plain:
 
 * **Parsing** (``full_page``) keeps all visible text in ``<body>``, including the
   sidebars, the navigation and the footer. Stripping that boilerplate is a
-  Phase 3 experiment, so we need an honest "before" number first.
+  separate experiment, so we need an honest "before" number first.
 * **Chunking** (``fixed_tokens``) cuts each page into windows of ``chunk_size``
   tokens with ``chunk_overlap`` tokens of overlap, ignoring headings and
   sentence boundaries. Tokens are counted with the embedding model's own
   tokenizer, so "256 tokens" means exactly what the embedder sees.
 
-Phase 3 adds one alternative to each:
+The experiments add one alternative to each:
 
 * ``main_content`` keeps only the page's ``<article>`` element, without the
   ``#`` permalinks: no sidebars, navigation or footer.

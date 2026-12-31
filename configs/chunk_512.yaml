@@ -1,4 +1,4 @@
-# Phase 3, experiment 2: chunk size.
+# Experiment 2: chunk size.
 # Changed from clean_parsing: chunk_size 254 -> 512, overlap kept at 32.
 
 experiment: chunk_512

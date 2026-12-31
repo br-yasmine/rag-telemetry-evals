@@ -3,7 +3,7 @@
 Every source passed to the model is numbered ``[1]..[k]``; the model is asked to
 cite those numbers. Here we only *parse* which numbers it cited, to show them
 next to the answer. Checking automatically that a citation really supports the
-claim is a Phase 4 feature.
+claim is a planned feature.
 """
 
 from __future__ import annotations

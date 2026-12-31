@@ -1,4 +1,4 @@
-"""Phase 3: clean parsing, section-aware chunks, long-text windows, error causes, comparisons."""
+"""Experiments: clean parsing, section-aware chunks, long-text windows, error causes, comparisons."""
 
 import re
 
